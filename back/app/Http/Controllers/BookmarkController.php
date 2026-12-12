@@ -16,20 +16,26 @@ class BookmarkController extends Controller
 
             /** @var User $user */
             $user = Auth::User();
+            // 画像は shops ではなく images テーブルにあるので、まとめて読み込んで image_urls にする
             $bookmarks = $user->bookmarked()
+                ->with('images:id,shop_id,image_url')
                 ->select(
-                    'id',
-                    'is_cafe', 
-                    'name', 
-                    'description', 
-                    'opens_at', 
-                    'closes_at', 
-                    'image_url', 
-                    'min_budget', 
-                    'latitude', 
-                    'longitude'  
+                    'shops.id',
+                    'shops.is_cafe',
+                    'shops.name',
+                    'shops.description',
+                    'shops.opens_at',
+                    'shops.closes_at',
+                    'shops.min_budget',
+                    'shops.latitude',
+                    'shops.longitude'
                 )
-                ->get();
+                ->get()
+                ->map(function ($shop) {
+                    $shop->image_urls = $shop->images->pluck('image_url');
+                    unset($shop->images, $shop->pivot);
+                    return $shop;
+                });
 
             return response()->json([
                 "success" => true,
@@ -56,7 +62,7 @@ class BookmarkController extends Controller
         } catch(\Exception $e) {
             return response()->json([
                 'success' => false,
-                'message' => 'ブックマークの紐付けに失敗しました ' + $e
+                'message' => 'ブックマークの紐付けに失敗しました ' . $e->getMessage()
             ], 500);
         }
 
