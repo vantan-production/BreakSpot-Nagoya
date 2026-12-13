@@ -1,7 +1,7 @@
 "use client";
 
 import Image from "next/image";
-import { useEffect, useState } from "react";
+import { Suspense, useEffect, useState } from "react";
 import Header from "../../../components/layout/header";
 import Bookmark from "../../../components/ui/bookmark";
 import Navbar from "../../../components/layout/navbar";
@@ -16,7 +16,7 @@ import { Omiyage } from "../../../components/features/omiyage";
 import { type shopRequest } from "../../../api/shop";
 import { Go } from "../../../components/ui/go";
 
-export default function ShopInfoPage() {
+function ShopInfoContent() {
   const searchParams = useSearchParams();
   const shopId = searchParams.get("id");
 
@@ -266,5 +266,14 @@ export default function ShopInfoPage() {
       <div className="h-20"></div>
       <Navbar />
     </div>
+  );
+}
+
+// useSearchParams() を使うページは Suspense で囲まないと本番ビルドが失敗するため
+export default function ShopInfoPage() {
+  return (
+    <Suspense fallback={null}>
+      <ShopInfoContent />
+    </Suspense>
   );
 }
