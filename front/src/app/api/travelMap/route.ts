@@ -1,7 +1,8 @@
 import { NextRequest, NextResponse } from "next/server";
 
 const NAGOYA_STATION = "愛知県名古屋市中村区名駅１丁目１−４";
-const API_KEY = process.env.NEXT_PUBLIC_API_KEY;
+// サーバー専用の鍵。ブラウザに出る NEXT_PUBLIC_API_KEY はサイト制限付きで、この API には使えない
+const API_KEY = process.env.MAPS_SERVER_KEY;
 
 export async function GET(request: NextRequest) {
   const searchParams = request.nextUrl.searchParams;
