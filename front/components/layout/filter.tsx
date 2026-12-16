@@ -5,11 +5,12 @@ import "rc-slider/assets/index.css";
 import { useState } from "react";
 import { useTranslation } from "react-i18next";
 import Select from "react-select";
+import { DATE_LOCALES } from "../ui/opening-hours";
 
 export type FilterConditions = {
   min_budget?: number;
   max_budget?: number;
-  day_of_week?: number;
+  date?: string;
   staying_time?: number;
   from_time?: string;
 };
@@ -40,8 +41,8 @@ export const buildFilterParams = (
   if (conditions.max_budget !== undefined) {
     params.append("max_budget", conditions.max_budget.toString());
   }
-  if (conditions.day_of_week !== undefined) {
-    params.append("day_of_week", conditions.day_of_week.toString());
+  if (conditions.date !== undefined) {
+    params.append("date", conditions.date);
   }
   if (conditions.staying_time !== undefined) {
     params.append("staying_time", conditions.staying_time.toString());
@@ -54,13 +55,6 @@ export const buildFilterParams = (
   }
 
   return params;
-};
-
-const DATE_LOCALES: Record<string, string> = {
-  en: "en",
-  ja: "ja",
-  kr: "ko",
-  cn: "zh-CN",
 };
 
 type FilterProps = {
@@ -157,7 +151,13 @@ function Filter({
     const conditions: FilterConditions = {
       min_budget: defaultValues[0] !== minBudget ? defaultValues[0] : undefined,
       max_budget: defaultValues[1] !== maxBudget ? defaultValues[1] : undefined,
-      day_of_week: date?.getDay(),
+      date: date
+        ? [
+            date.getFullYear(),
+            String(date.getMonth() + 1).padStart(2, "0"),
+            String(date.getDate()).padStart(2, "0"),
+          ].join("-")
+        : undefined,
       staying_time: selectedTime ? timeToMinutes[selectedTime] : undefined,
       // 今日を選んだときは、今の時刻から閉店までの時間で調べる
       from_time:

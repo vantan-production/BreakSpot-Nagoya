@@ -4,32 +4,25 @@ namespace App\Http\Controllers;
 
 use Illuminate\Http\Request;
 use App\Models\Shop;
+use App\Models\ShopHour;
+use Carbon\CarbonImmutable;
 
 class ShopTableController extends Controller
 {
     public function index(Request $request) {
-        $query = Shop::with('images:id,shop_id,image_url')
+        $query = Shop::with(['images:id,shop_id,image_url', 'hours'])
         ->select(
             'id',
             'is_cafe', 
             'name', 
             'description', 
             'genres',
-            'opens_at', 
-            'closes_at', 
             'min_budget', 
             'address',
             'phone_number',
             'latitude',
             'longitude',
-            'google_place_id',
-            'is_sun',
-            'is_mon',
-            'is_tue',
-            'is_wed',
-            'is_thu',
-            'is_fri',
-            'is_sat'
+            'google_place_id'
         );
 
         // 配列など、想定しない形の値は無視する
@@ -45,41 +38,18 @@ class ShopTableController extends Controller
             });
         }
 
-        if (isset($filters['day_of_week'])) {
-            $dayOfWeek = (int)$filters['day_of_week'];
-            $dayFields = [
-                0 => 'is_sun',
-                1 => 'is_mon',
-                2 => 'is_tue',
-                3 => 'is_wed',
-                4 => 'is_thu',
-                5 => 'is_fri',
-                6 => 'is_sat',
-            ];
-            if (isset($dayFields[$dayOfWeek])) {
-                $query->where($dayFields[$dayOfWeek], true);
-            }
-        }
-
         if (isset($filters['genre']) && $filters['genre']) {
             $query->whereJsonContains('genres', $filters['genre']);
         }
 
-        if (isset($filters['staying_time'])) {
-            $stayingTimeMinutes = (int)$filters['staying_time'];
-            // from_time（今の時刻）があれば、その時刻から閉店までの長さで調べる
-            $fromTime = (string) ($filters['from_time'] ?? '');
-            if (!preg_match('/^([01]\d|2[0-3]):[0-5]\d$/', $fromTime)) {
-                $fromTime = '00:00';
-            }
-            // 閉店が翌日になる店（18:00〜02:00 など）は24時間を足す
-            $query->whereRaw(
-                '(TIME_TO_SEC(closes_at) + IF(closes_at <= opens_at, 86400, 0) - GREATEST(TIME_TO_SEC(opens_at), TIME_TO_SEC(?))) / 60 >= ?',
-                [$fromTime, $stayingTimeMinutes]
-            );
-        }
-
         $shops = $query->get();
+
+        $date = $this->parseDate($filters['date'] ?? null);
+        if ($date !== null || isset($filters['staying_time'])) {
+            $minutes = (int) ($filters['staying_time'] ?? 0);
+            $from = $this->parseTime($filters['from_time'] ?? null);
+            $shops = $shops->filter(fn (Shop $shop) => $shop->canStay($date, $minutes, $from))->values();
+        }
 
         $shops->each(function ($shop) {
             $shop->image_urls = $shop->images->pluck('image_url');
@@ -93,7 +63,7 @@ class ShopTableController extends Controller
     }
 
     public function show($id) {
-        $shop = Shop::with('images:id,shop_id,image_url')->find($id);
+        $shop = Shop::with(['images:id,shop_id,image_url', 'hours'])->find($id);
         if (!$shop){
             return response()->json([
                 'success' => false,
@@ -109,5 +79,21 @@ class ShopTableController extends Controller
             'success' => true,
             'data' => $shop,
         ]);
+    }
+
+    // 「2026-12-16」の形だけを受け付ける。違う形なら null
+    private function parseDate(mixed $value): ?CarbonImmutable
+    {
+        if (! preg_match('/^(\d{4})-(\d{2})-(\d{2})$/', (string) $value, $m) || ! checkdate((int) $m[2], (int) $m[3], (int) $m[1])) {
+            return null;
+        }
+
+        return CarbonImmutable::create((int) $m[1], (int) $m[2], (int) $m[3]);
+    }
+
+    // 「13:30」の形を、0時からの分数にする。違う形なら null
+    private function parseTime(mixed $value): ?int
+    {
+        return preg_match('/^([01]\d|2[0-3]):[0-5]\d$/', (string) $value) ? ShopHour::toMinute($value) : null;
     }
 }

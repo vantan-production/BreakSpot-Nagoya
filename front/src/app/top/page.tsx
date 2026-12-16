@@ -16,13 +16,6 @@ import { matchesShop } from "../../../components/layout/match-shop";
 import { useState, useEffect } from "react";
 import { useTranslation } from "react-i18next";
 import { type shopRequest } from "../../../api/shop";
-import Cookies from 'js-cookie';
-
-type UserInfo = {
-  userId: number | null;
-  userName: string | null;
-  token: string | null;
-};
 
 type ListConditions = {
   filterParams: string;
@@ -55,23 +48,6 @@ export default function ShopList() {
     genre: selectedGenre,
     query: searchQuery,
   } satisfies ListConditions);
-  const [userInfo, setUserInfo] = useState<UserInfo>({
-    userId: null,
-    userName: null,
-    token: null,
-  });
-
-  useEffect(() => {
-    const token = Cookies.get("token");
-    const userId = Cookies.get("user_id");
-    const userName = Cookies.get("user_name");
-
-    setUserInfo({
-      userId: userId ? parseInt(userId, 10) : null,
-      userName: userName || null,
-      token: token || null,
-    });
-  }, []);
 
   useEffect(() => {
     const params = new URLSearchParams(filterParams);
@@ -94,7 +70,7 @@ export default function ShopList() {
     return () => {
       active = false;
     };
-  }, [filterParams, selectedGenre, userInfo.token]);
+  }, [filterParams, selectedGenre]);
 
   const handleFilterApply = (
     conditions: FilterConditions,
@@ -106,6 +82,12 @@ export default function ShopList() {
   const handleGenreChange = (genre: string | null) => {
     setSelectedGenre(genre);
   };
+
+  // 絞り込みで日付を選んでいるときは、その日の営業時間を出す
+  const filterDate =
+    filterForm?.year && filterForm.month && filterForm.day
+      ? new Date(filterForm.year, filterForm.month - 1, filterForm.day)
+      : undefined;
 
   const matchedShops = shops.filter((shop) => matchesShop(shop, searchQuery, t));
 
@@ -142,7 +124,7 @@ export default function ShopList() {
         {translatedShops.length > 0 ? (
           translatedShops.map((item) => (
             <div className="py-1" key={item.id}>
-              <Card shop={item} />
+              <Card shop={item} date={filterDate} />
             </div>
           ))
         ) : (

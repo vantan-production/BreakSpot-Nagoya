@@ -12,10 +12,9 @@ return Application::configure(basePath: dirname(__DIR__))
         health: '/up',
     )
     ->withMiddleware(function (Middleware $middleware): void {
-        // 画面は Next.js 側にあるので、未ログインでもログイン画面へは移さない
-        $middleware->redirectGuestsTo(fn () => null);
+        //
     })
     ->withExceptions(function (Exceptions $exceptions): void {
-        // API のエラーは、いつも JSON で返す（未ログインは 401）
+        // API のエラーは、いつも JSON で返す
         $exceptions->shouldRenderJsonWhen(fn ($request, $e) => $request->is("api/*") || $request->expectsJson());
     })->create();

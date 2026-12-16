@@ -13,7 +13,7 @@ import { travelMap } from "../../../api/lib/travelMap";
 import { useSearchParams } from "next/navigation";
 import ShopDetailHead from "../../../components/features/shop-detail-head";
 import { travelMapResponse } from "../../../api/lib/travelMap";
-import { ShopInfo } from "../../../api/shop-info";
+import { weeklyHours } from "../../../components/ui/opening-hours";
 import { useTranslation } from "react-i18next";
 import { Omiyage } from "../../../components/features/omiyage";
 import { type shopRequest } from "../../../api/shop";
@@ -324,10 +324,9 @@ function ShopInfoContent() {
                   <p key={hours}>{hours}</p>
                 ))
               ) : (
-                <>
-                  {shopInfo?.opens_at?.slice(0, 5)} ～{" "}
-                  {shopInfo?.closes_at?.slice(0, 5)}
-                </>
+                weeklyHours(shopInfo.hours, i18n.language, t).map((hours) => (
+                  <p key={hours}>{hours}</p>
+                ))
               )}
             </div>
           </div>

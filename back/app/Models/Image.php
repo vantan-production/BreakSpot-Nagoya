@@ -3,7 +3,6 @@
 namespace App\Models;
 
 use Illuminate\Database\Eloquent\Model;
-use App\Models\Shop;
 
 class Image extends Model
 {
@@ -11,8 +10,4 @@ class Image extends Model
         'shop_id',
         'image_url'
     ];
-
-    function images() {
-        return $this->belongsTo(Shop::class);
-    }
 }

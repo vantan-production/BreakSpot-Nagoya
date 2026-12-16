@@ -1,3 +1,11 @@
+// 営業時間の1区切り。休憩のある日は同じ曜日に2件以上あり、1件もない曜日は定休日
+export type ShopHour = {
+  day_of_week: number; // 0=日曜 〜 6=土曜
+  weeks: number[] | null; // その月の何回目の曜日に営業するか。毎週なら null
+  opens_at: string;
+  closes_at: string;
+};
+
 export type shopRequest = {
   id: number;
   is_cafe: boolean;
@@ -7,18 +15,10 @@ export type shopRequest = {
   station_distance: number,
   phone_number: string;
   min_budget: number | null;
-  opens_at: string;
-  closes_at: string;
+  hours: ShopHour[];
   latitude: number;
   longitude: number;
   google_place_id: string | null;
-  is_sun: number,
-  is_mon: number,
-  is_tue: number,
-  is_wed: number,
-  is_thu: number,
-  is_fri: number,
-  is_sat: number,
   created_at: string,
   updated_at: string,
   image_urls: string[];
@@ -48,8 +48,6 @@ export async function Shop(params?: URLSearchParams): Promise<shopResponse> {
     const url = `${process.env.NEXT_PUBLIC_API_URL}/api/shop${
       params && params.toString() ? `?${params.toString()}` : ""
     }`;
-
-    console.log(url)
 
     const response = await fetch(url, {
       method: "GET",
