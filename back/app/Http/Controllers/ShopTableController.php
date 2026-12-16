@@ -14,6 +14,7 @@ class ShopTableController extends Controller
             'is_cafe', 
             'name', 
             'description', 
+            'genres',
             'opens_at', 
             'closes_at', 
             'min_budget', 
@@ -31,7 +32,8 @@ class ShopTableController extends Controller
             'is_sat'
         );
 
-        $filters = $request->all();
+        // 配列など、想定しない形の値は無視する
+        $filters = array_filter($request->query(), 'is_scalar');
 
         if (isset($filters['min_budget'])) {
             $query->where('min_budget', '>=', (int)$filters['min_budget']);

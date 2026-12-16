@@ -16,6 +16,9 @@ class Shop extends Model
         "latitude",
         "longitude"
     ];
+    protected $casts = [
+        "genres" => "array",
+    ];
     public function waypoints() {
         return $this->hasMany(Waypoint::class);
     }

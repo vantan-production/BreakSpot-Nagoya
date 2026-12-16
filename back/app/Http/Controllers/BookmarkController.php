@@ -4,7 +4,7 @@ namespace App\Http\Controllers;
 
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Auth;
-use APP\Models\User;
+use App\Models\User;
 use App\Models\Bookmark;
 use App\Models\Shop;
 
@@ -58,7 +58,7 @@ class BookmarkController extends Controller
             $shop_id = $validated['shop_id'];
             /** @var User $user */
             $user = Auth::User();
-            $user->bookmarked()->attach([$shop_id]);
+            $user->bookmarked()->syncWithoutDetaching([$shop_id]); // 二重に登録しない
         } catch(\Exception $e) {
             return response()->json([
                 'success' => false,
