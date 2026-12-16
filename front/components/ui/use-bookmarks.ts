@@ -44,7 +44,10 @@ function subscribe(listener: () => void) {
 
 function save(ids: number[]) {
   try {
-    window.localStorage.setItem(STORAGE_KEY, JSON.stringify(ids));
+    const raw = JSON.stringify(ids);
+    window.localStorage.setItem(STORAGE_KEY, raw);
+    cachedRaw = raw;
+    cachedIds = ids;
   } catch (error) {
     // 保存できない設定のブラウザでも、開いている間は使えるようにする
     console.error("ブックマークを保存できませんでした。", error);

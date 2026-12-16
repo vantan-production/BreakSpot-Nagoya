@@ -5,6 +5,8 @@ type loginRequest = {
 
 type loginResponse = {
   success: boolean;
+  // メールアドレスやパスワードが違うとき true。通信の失敗では付かない
+  rejected?: boolean;
   message?: string;
   data?: {
     user_id: number;
@@ -29,7 +31,13 @@ export const login = async (req: loginRequest): Promise<loginResponse> => {
     );
 
     const result = await response.json();
-    if (!response.ok) return { success: false, message: result.message };
+    if (!response.ok) {
+      return {
+        success: false,
+        rejected: response.status === 401 || response.status === 422,
+        message: result.message,
+      };
+    }
 
     return result;
   } catch (error) {

@@ -2,6 +2,8 @@
 
 namespace App\Services;
 
+use Illuminate\Contracts\Cache\LockTimeoutException;
+use Illuminate\Http\Client\ConnectionException;
 use Illuminate\Support\Facades\Cache;
 use Illuminate\Support\Facades\Http;
 
@@ -66,23 +68,31 @@ class GooglePlaces
     private function photo(array $photo, string $key): ?array
     {
         // skipHttpRedirect を付けると、鍵を含まない画像の URL だけが返る
-        $response = Http::timeout(8)
-            ->withHeaders(['X-Goog-Api-Key' => $key])
-            ->get(self::BASE_URL.$photo['name'].'/media', [
-                'maxWidthPx' => 600,
-                'skipHttpRedirect' => 'true',
-            ]);
+        try {
+            $response = Http::timeout(8)
+                ->withHeaders(['X-Goog-Api-Key' => $key])
+                ->get(self::BASE_URL.$photo['name'].'/media', [
+                    'maxWidthPx' => 600,
+                    'skipHttpRedirect' => 'true',
+                ]);
+        } catch (ConnectionException $e) {
+            // 写真だけ取れなかったときも、店舗の情報は返す
+            logger()->warning('Places API の写真を取得できませんでした。');
+
+            return null;
+        }
 
         if (! $response->successful() || ! $response->json('photoUri')) {
             return null;
         }
 
-        $author = $photo['authorAttributions'][0] ?? [];
-
         return [
             'url' => $response->json('photoUri'),
-            'author' => $author['displayName'] ?? null,
-            'author_url' => $author['uri'] ?? null,
+            // 撮影者は全員を表示する（Google の規約）
+            'authors' => array_map(fn (array $author) => [
+                'name' => $author['displayName'] ?? null,
+                'url' => $author['uri'] ?? null,
+            ], $photo['authorAttributions'] ?? []),
             'maps_url' => $photo['googleMapsUri'] ?? null,
         ];
     }
@@ -95,8 +105,16 @@ class GooglePlaces
     {
         $cache = Cache::store('file');
         $counter = 'google-places:'.now('Asia/Tokyo')->toDateString();
-        $cache->add($counter, 0, now()->addDays(2));
 
-        return $cache->increment($counter) <= config('services.google_places.daily_limit');
+        try {
+            // 同時に来ても数え漏れないよう、1件ずつ数える
+            return $cache->lock($counter.':lock', 5)->block(3, function () use ($cache, $counter) {
+                $cache->add($counter, 0, now()->addDays(2));
+
+                return $cache->increment($counter) <= config('services.google_places.daily_limit');
+            });
+        } catch (LockTimeoutException $e) {
+            return false;
+        }
     }
 }

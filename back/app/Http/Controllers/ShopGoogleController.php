@@ -14,7 +14,8 @@ class ShopGoogleController extends Controller
     public function show(Request $request, GooglePlaces $places, int $id)
     {
         $placeId = Shop::find($id)?->google_place_id;
-        $language = self::LANGUAGES[(string) $request->query('lang')] ?? 'ja';
+        $lang = $request->query('lang');
+        $language = is_string($lang) ? (self::LANGUAGES[$lang] ?? 'ja') : 'ja';
 
         try {
             $data = $placeId ? $places->find($placeId, $language) : null;

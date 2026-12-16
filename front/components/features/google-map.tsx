@@ -268,7 +268,7 @@ export default function GoogleMapComponent({
   const { t } = useTranslation();
   const router = useRouter();
 
-  const { isLoaded } = useJsApiLoader({
+  const { isLoaded, loadError } = useJsApiLoader({
     googleMapsApiKey: process.env.NEXT_PUBLIC_API_KEY ?? "",
   });
   useEffect(() => {
@@ -286,6 +286,11 @@ export default function GoogleMapComponent({
     fetchShops();
   }, []);
 
+  if (loadError) {
+    return (
+      <p className="py-8 text-center text-black/60">{t("mapError")}</p>
+    );
+  }
   if (!isLoaded) return null;
 
   return (

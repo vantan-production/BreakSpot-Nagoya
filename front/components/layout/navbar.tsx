@@ -1,11 +1,16 @@
 "use client";
 import { useRouter, usePathname } from "next/navigation";
 import { useEffect, useState } from "react";
+import { forgetReturn } from "../ui/list-memory";
 
 export function TabBar() {
   const [active, setActive] = useState<number | null>(null);
   const router = useRouter();
   const pathname = usePathname();
+  const openPage = (path: string) => {
+    forgetReturn();
+    router.push(path);
+  };
 
   useEffect(() => {
     if (pathname === "/top") {
@@ -23,7 +28,7 @@ export function TabBar() {
         <button
           onClick={() => {
             setActive(1);
-            router.push("/top");
+            openPage("/top");
           }}
           className={`h-12 my-1 flex-1 rounded-md ${
             active === 1 ? "bg-white shadow-md" : "bg-beige shadow-none"
@@ -38,7 +43,7 @@ export function TabBar() {
         <button
           onClick={() => {
             setActive(2);
-            router.push("/map");
+            openPage("/map");
           }}
           className={`h-12 my-1 flex-1 rounded-md ${
             active === 2 ? "bg-white shadow-md" : "bg-beige shadow-none"
@@ -53,7 +58,7 @@ export function TabBar() {
         <button
           onClick={() => {
             setActive(3);
-            router.push("/bookmark");
+            openPage("/bookmark");
           }}
           className={`h-12 my-1 flex-1 rounded-md ${
             active === 3 ? "bg-white shadow-md" : "bg-beige shadow-none"

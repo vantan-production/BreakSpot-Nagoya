@@ -23,6 +23,8 @@
   "remove": "삭제",
   "cancel": "취소",
   "loginFailed": "이메일 또는 비밀번호가 올바르지 않습니다.",
+  "connectionFailed": "연결하지 못했습니다. 잠시 후 다시 시도해 주세요.",
+  "mapError": "지도를 불러오지 못했습니다.",
   "registerFailed": "가입하지 못했습니다.",
   "passwordMismatch": "비밀번호가 일치하지 않습니다.",
   "genres": {

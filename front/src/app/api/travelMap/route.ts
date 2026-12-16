@@ -19,7 +19,13 @@ export async function GET(request: NextRequest) {
   const searchParams = request.nextUrl.searchParams;
   const destination = searchParams.get("destination");
 
-  if (!destination || destination.length > 200) {
+  // 「|」や「enc:」を使うと1回で複数の行き先を渡せて、その数だけ料金がかかるため断る
+  if (
+    !destination ||
+    destination.length > 200 ||
+    destination.includes("|") ||
+    destination.trim().toLowerCase().startsWith("enc:")
+  ) {
     return NextResponse.json(
       { success: false, message: "Destination is required" },
       { status: 400 }

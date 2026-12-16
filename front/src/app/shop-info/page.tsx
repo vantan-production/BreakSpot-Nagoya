@@ -62,11 +62,13 @@ function ShopInfoContent() {
     }
   };
 
-  const fetchShop = async () => {
+  const fetchShop = async (isActive: () => boolean) => {
     setLoading(true);
     setShopInfo(undefined);
     try {
       const res = await Shop();
+      // 続けて別の店を開いたときに、前の店の結果で上書きしない
+      if (!isActive()) return;
       if (res.success && res.data.length > 0) {
         const selectedShop = shopId
           ? res.data.find((s) => s.id === parseInt(shopId))
@@ -86,12 +88,16 @@ function ShopInfoContent() {
     } catch (error) {
       console.error(error);
     } finally {
-      setLoading(false);
+      if (isActive()) setLoading(false);
     }
   };
 
   useEffect(() => {
-    fetchShop();
+    let active = true;
+    fetchShop(() => active);
+    return () => {
+      active = false;
+    };
   }, [shopId]);
 
   useEffect(() => {
@@ -141,9 +147,9 @@ function ShopInfoContent() {
     !googlePlace?.photo &&
     (shopInfo?.image_urls.length ?? 0) > 0;
   const address = googlePlace?.address ?? translatedShopInfo?.address;
-  const phoneNumber = googlePlace
-    ? googlePlace.phone_number ?? "-"
-    : shopInfo?.phone_number;
+  // Google に載っていない項目は、登録済みの情報を出す
+  const phoneNumber =
+    googlePlace?.phone_number ?? shopInfo?.phone_number ?? "-";
 
   // 読み込み中や、存在しない店を開いたときは、空の項目を並べない
   if (!shopInfo) {
@@ -313,14 +319,10 @@ function ShopInfoContent() {
             <div className="p min-w-0 break-words">
               {googleLoading ? (
                 "…"
-              ) : googlePlace ? (
-                googlePlace.opening_hours.length > 0 ? (
-                  googlePlace.opening_hours.map((hours) => (
-                    <p key={hours}>{hours}</p>
-                  ))
-                ) : (
-                  "-"
-                )
+              ) : googlePlace && googlePlace.opening_hours.length > 0 ? (
+                googlePlace.opening_hours.map((hours) => (
+                  <p key={hours}>{hours}</p>
+                ))
               ) : (
                 <>
                   {shopInfo?.opens_at?.slice(0, 5)} ～{" "}
@@ -334,7 +336,9 @@ function ShopInfoContent() {
 
           <div className="grid grid-cols-[4fr_6fr] gap-x-3 text-black px-4 pt-3 pb-3">
             <p className="font-bold h4">{t("budget")}</p>
-            <p className="p min-w-0 break-words">{`¥${shopInfo?.min_budget}~`}</p>
+            <p className="p min-w-0 break-words">
+              {shopInfo.min_budget === null ? "-" : `¥${shopInfo.min_budget}~`}
+            </p>
           </div>
 
           <div className="bg-black h-[0.3px] mx-2"></div>

@@ -1,4 +1,5 @@
 "use client";
+import { Fragment } from "react";
 import { useTranslation } from "react-i18next";
 import { type GooglePlace } from "../../api/google-place";
 
@@ -6,13 +7,19 @@ import { type GooglePlace } from "../../api/google-place";
 export function GoogleCredit({ place }: { place: GooglePlace }) {
   const { t } = useTranslation();
   const { photo } = place;
+  const authors = photo?.authors.filter((author) => author.name) ?? [];
 
   return (
     <p className="mx-3 py-1 text-xs text-black/70 break-words">
-      {photo?.author && (
+      {authors.length > 0 && (
         <>
           {t("photoBy")}:{" "}
-          <ExternalLink href={photo.author_url}>{photo.author}</ExternalLink>
+          {authors.map((author, index) => (
+            <Fragment key={index}>
+              {index > 0 && ", "}
+              <ExternalLink href={author.url}>{author.name}</ExternalLink>
+            </Fragment>
+          ))}
           {" ・ "}
         </>
       )}

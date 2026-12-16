@@ -23,6 +23,8 @@
   "remove": "删除",
   "cancel": "取消",
   "loginFailed": "邮箱或密码不正确。",
+  "connectionFailed": "无法连接，请稍后重试。",
+  "mapError": "无法加载地图。",
   "registerFailed": "注册失败。",
   "passwordMismatch": "两次输入的密码不一致。",
   "genres": {

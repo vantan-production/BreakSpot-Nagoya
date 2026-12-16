@@ -42,7 +42,7 @@ export function Card({ shop }: Props) {
             {shop.opens_at?.slice(0, 5)}-{shop.closes_at?.slice(0, 5)}
           </div>
           <div className="bg-beige rounded-full text-black small w-fit shrink-0 px-2">
-            {`¥${shop.min_budget}~`}
+            {shop.min_budget === null ? "-" : `¥${shop.min_budget}~`}
           </div>
         </div>
         <div className="text-black text-sm leading-normal text-start line-clamp-3">

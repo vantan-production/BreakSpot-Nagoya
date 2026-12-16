@@ -78,9 +78,14 @@ export default function ShopList() {
     if (selectedGenre) {
       params.append("genre", selectedGenre);
     }
+    // 時間がたってから調べ直したときも、今の時刻から閉店までで判定する
+    if (params.has("from_time")) {
+      params.set("from_time", new Date().toTimeString().slice(0, 5));
+    }
 
     // 続けて条件を変えたときに、古い結果で上書きしない
     let active = true;
+    setStatus("loading");
     Shop(params).then((res) => {
       if (!active) return;
       setShops(res.success ? res.data : []);

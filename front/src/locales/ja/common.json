@@ -23,6 +23,8 @@
   "remove": "削除",
   "cancel": "キャンセル",
   "loginFailed": "メールアドレスかパスワードが違います。",
+  "connectionFailed": "通信できませんでした。時間をおいてもう一度お試しください。",
+  "mapError": "地図を読み込めませんでした。",
   "registerFailed": "登録できませんでした。",
   "passwordMismatch": "確認用のパスワードが一致しません。",
   "genres": {

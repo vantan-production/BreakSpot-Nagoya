@@ -23,11 +23,11 @@ export default function LoginModal({
   const router = useRouter();
   const [email, setEmail] = useState("");
   const [password, setPassword] = useState("");
-  const [hasError, setHasError] = useState(false);
+  const [errorKey, setErrorKey] = useState<string | null>(null);
   const { t } = useTranslation();
 
   const handleLogin = async () => {
-    setHasError(false);
+    setErrorKey(null);
     const response = await login({
       email,
       password,
@@ -44,7 +44,8 @@ export default function LoginModal({
       onSubmit?.();
       router.push("/top");
     } else {
-      setHasError(true);
+      // 通信に失敗したときは、パスワード違いと表示しない
+      setErrorKey(response.rejected ? "loginFailed" : "connectionFailed");
     }
   };
   return (
@@ -66,7 +67,10 @@ export default function LoginModal({
               autoComplete="email"
               placeholder="Email"
               className="p w-full text-green"
-              onChange={(e) => setEmail(e.target.value)}
+              onChange={(e) => {
+                setEmail(e.target.value);
+                setErrorKey(null);
+              }}
             />
           </div>
           <div className="flex border-2 border-green w-60 h-10 mt-4 mx-auto rounded-md">
@@ -80,13 +84,16 @@ export default function LoginModal({
               autoComplete="current-password"
               placeholder="Password"
               className="p w-full text-green"
-              onChange={(e) => setPassword(e.target.value)}
+              onChange={(e) => {
+                setPassword(e.target.value);
+                setErrorKey(null);
+              }}
             />
           </div>
         </div>
-        {hasError && (
+        {errorKey && (
           <p role="alert" className="text-center text-sm text-red-500">
-            {t("loginFailed")}
+            {t(errorKey)}
           </p>
         )}
         <div className="flex flex-col gap-y-1 mt-4">

@@ -1,5 +1,5 @@
 "use client";
-import { useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import type { MouseEvent } from "react";
 import { createPortal } from "react-dom";
 import { useTranslation } from "react-i18next";
@@ -14,6 +14,15 @@ export function Bookmark({ shopId }: bookmarkProps) {
   const { t } = useTranslation();
   const bookmarks = useBookmarks();
   const [modal, setModal] = useState(false);
+  const triggerRef = useRef<HTMLButtonElement>(null);
+  const cancelRef = useRef<HTMLButtonElement>(null);
+  // キーボードでも操作できるよう、開いたら小窓へ、閉じたら元のボタンへ移る
+  useEffect(() => {
+    if (!modal) return;
+    const trigger = triggerRef.current;
+    cancelRef.current?.focus({ preventScroll: true });
+    return () => trigger?.focus({ preventScroll: true });
+  }, [modal]);
   const isBookmarked = shopId !== undefined && bookmarks.includes(shopId);
 
   const handleClick = (e: MouseEvent<HTMLButtonElement>) => {
@@ -32,6 +41,7 @@ export function Bookmark({ shopId }: bookmarkProps) {
   return (
     <>
       <button
+        ref={triggerRef}
         className="flex shrink-0 justify-center items-center w-11 h-11 bg-beige rounded-1 disabled:opacity-60"
         onClick={handleClick}
         disabled={shopId === undefined}
@@ -108,6 +118,7 @@ export function Bookmark({ shopId }: bookmarkProps) {
                   {t("remove")}
                 </button>
                 <button
+                  ref={cancelRef}
                   onClick={(e) => {
                     e.stopPropagation();
                     setModal(false);

@@ -9,8 +9,7 @@ export type GooglePlace = {
   maps_url: string | null;
   photo: {
     url: string;
-    author: string | null;
-    author_url: string | null;
+    authors: { name: string | null; url: string | null }[];
     maps_url: string | null;
   } | null;
 };

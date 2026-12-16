@@ -98,7 +98,10 @@ export default function SignupModal({
               placeholder="Name"
               className="p w-full text-green"
               value={name}
-              onChange={(e) => setName(e.target.value)}
+              onChange={(e) => {
+                setName(e.target.value);
+                setErrorMessage("");
+              }}
             />
           </div>
           <div className="flex border-2 border-green w-60 h-10 mt-4 mx-auto rounded-md">
@@ -112,7 +115,10 @@ export default function SignupModal({
               placeholder="Email"
               className="p w-full text-green"
               value={email}
-              onChange={(e) => setEmail(e.target.value)}
+              onChange={(e) => {
+                setEmail(e.target.value);
+                setErrorMessage("");
+              }}
             />
           </div>
           <div className="flex border-2 border-green w-60 h-10 mt-4 mx-auto rounded-md">
@@ -126,7 +132,10 @@ export default function SignupModal({
               placeholder="Password"
               className="p w-full text-green"
               value={password}
-              onChange={(e) => setPassword(e.target.value)}
+              onChange={(e) => {
+                setPassword(e.target.value);
+                setErrorMessage("");
+              }}
             />
           </div>
           <div className="flex border-2 border-green w-60 h-10 mt-4 mx-auto rounded-md">
@@ -140,7 +149,10 @@ export default function SignupModal({
               placeholder="Confirm Password"
               className="p w-full text-green"
               value={confirmPassword}
-              onChange={(e) => setConfirmPassword(e.target.value)}
+              onChange={(e) => {
+                setConfirmPassword(e.target.value);
+                setErrorMessage("");
+              }}
             />
           </div>
         </div>

@@ -23,6 +23,8 @@
   "remove": "Remove",
   "cancel": "Cancel",
   "loginFailed": "Incorrect email or password.",
+  "connectionFailed": "Could not connect. Please try again later.",
+  "mapError": "Could not load the map.",
   "registerFailed": "Could not create your account.",
   "passwordMismatch": "The passwords do not match.",
   "genres": {

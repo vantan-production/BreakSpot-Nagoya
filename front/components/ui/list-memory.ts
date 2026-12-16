@@ -15,6 +15,11 @@ if (typeof window !== "undefined") {
   });
 }
 
+// メニューから移るときに呼ぶ。「戻る」の途中で読み込みに失敗していても、先頭から始める
+export function forgetReturn() {
+  returnedTo = null;
+}
+
 // PC ではスマホの枠の中、スマホではページ全体がスクロールする
 function getScroller() {
   const frame = document.querySelector(".app-frame");
@@ -38,16 +43,18 @@ export function useListMemory(
   isReady: boolean,
   conditions?: unknown
 ) {
-  const latestConditions = useRef(conditions);
+  const latest = useRef({ isReady, conditions });
   useEffect(() => {
-    latestConditions.current = conditions;
+    latest.current = { isReady, conditions };
   });
 
   useLayoutEffect(() => {
     return () => {
+      // 一覧が出る前に離れたときは、前に覚えた内容を消さない
+      if (!latest.current.isReady) return;
       memories.set(path, {
         scrollTop: getScroller().scrollTop,
-        conditions: latestConditions.current,
+        conditions: latest.current.conditions,
       });
     };
   }, [path]);

@@ -89,7 +89,6 @@ class ShopTableController extends Controller
         return response()->json([
             "success" => true,
             "data" => $shops,
-            "test" => $filters,
         ]);
     }
 
