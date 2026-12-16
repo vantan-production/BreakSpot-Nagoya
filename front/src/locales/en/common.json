@@ -1,0 +1,270 @@
+{
+  "depart": "Go",
+  "description": "About",
+  "fromStation": "From Nagoya Station",
+  "walkingMinutes": "{{minutes}} min walk",
+  "address": "Address",
+  "businessHours": "Business hours",
+  "closed": "Closed",
+  "closedWeeks": "closed {{weeks}} of the month",
+  "budget": "Budget",
+  "phone": "Phone",
+  "rating": "Rating",
+  "cafe": "Cafe",
+  "restaurant": "Restaurant",
+  "searchPlaceholder": "Search shops...",
+  "clearSearch": "Clear search",
+  "filter": "Filter",
+  "apply": "Apply",
+  "stayingTime": "Staying time",
+  "stayingDate": "Date",
+  "back": "Back",
+  "bookmark": "Bookmark",
+  "bookmarkAdded": "Added to bookmarks",
+  "bookmarkRemove": "Remove this bookmark?",
+  "remove": "Remove",
+  "cancel": "Cancel",
+  "mapError": "Could not load the map.",
+  "genres": {
+    "retro": "retro",
+    "coffee": "coffee",
+    "sweets": "sweets",
+    "bakery": "bakery",
+    "breakfast": "breakfast",
+    "morning": "morning set",
+    "nagoya": "Nagoya food",
+    "misokatsu": "miso katsu",
+    "unagi": "eel",
+    "kishimen": "kishimen noodles",
+    "chicken": "chicken",
+    "ramen": "ramen",
+    "sushi": "sushi",
+    "yakiniku": "yakiniku",
+    "izakaya": "izakaya",
+    "curry": "curry",
+    "udon": "udon",
+    "italian": "Italian",
+    "chinese": "Chinese",
+    "steak": "steak",
+    "okonomiyaki": "okonomiyaki",
+    "motsunabe": "motsunabe hot pot"
+  },
+  "times": {
+    "30 min": "30 min",
+    "1h": "1 h",
+    "1h 30min": "1 h 30 min",
+    "2h": "2 h",
+    "2h 30min": "2 h 30 min",
+    "3h": "3 h"
+  },
+  "loading": "Loading…",
+  "error": "Could not load the shops.",
+  "shopNotFound": "This shop was not found.",
+  "noBookmarks": "No bookmarked shops.",
+  "noResults": "No results",
+  "clearFilter": "Clear",
+  "photoBy": "Photo",
+  "photoNote": "Photos are for illustration only and do not show the actual shops.",
+  "shops": {
+    "1": {
+      "name": "Komeda's Coffee Meieki 4-chome",
+      "description": "A calm and relaxing coffee shop. Popular for its morning service.",
+      "address": "4-11-1 Meieki, Nakamura Ward, Nagoya, Aichi"
+    },
+    "2": {
+      "name": "Yabaton Yabacho Main Store",
+      "description": "A popular restaurant where you can enjoy Nagoya's famous miso katsu.",
+      "address": "3-6-18 Osu, Naka Ward, Nagoya, Aichi"
+    },
+    "3": {
+      "name": "Starbucks Coffee Meieki Sunroad",
+      "description": "A spacious cafe perfect for working.",
+      "address": "4-7-25 Meieki, Nakamura Ward, Nagoya, Aichi"
+    },
+    "4": {
+      "name": "Hitsumabushi Nagoya Bincho LACHIC",
+      "description": "A long-established restaurant serving Nagoya's famous hitsumabushi.",
+      "address": "3-6-1 Sakae, Naka Ward, Nagoya, Aichi"
+    },
+    "5": {
+      "name": "Konparu Sunroad",
+      "description": "A long-established Nagoya coffee house. For iced coffee, you pour hot coffee over ice yourself.",
+      "address": "4-7-25 Meieki, Nakamura Ward, Nagoya, Aichi"
+    },
+    "6": {
+      "name": "Doutor Coffee JR Nagoya Station Hirokoji Exit",
+      "description": "A convenient cafe near the station. Perfect for morning coffee.",
+      "address": "1-1-4 Meieki, Nakamura Ward, Nagoya, Aichi"
+    },
+    "7": {
+      "name": "Blue Seal Nagoya Sakae",
+      "description": "An ice cream brand from Okinawa. Crepes are also available.",
+      "address": "3-13-26 Sakae, Naka Ward, Nagoya, Aichi"
+    },
+    "8": {
+      "name": "Cafe de Crie Hirokoji Fushimi",
+      "description": "A cafe where you can relax in an artistic space.",
+      "address": "1-19-25 Nishiki, Naka Ward, Nagoya, Aichi"
+    },
+    "9": {
+      "name": "EXCELSIOR CAFFE Meieki Sunroad",
+      "description": "A cafe where you can enjoy authentic espresso.",
+      "address": "4-7-25 Meieki, Nakamura Ward, Nagoya, Aichi"
+    },
+    "10": {
+      "name": "Caffe Veloce Sakae 4-chome Hirokoji-dori",
+      "description": "An Italian cafe. Proud of its authentic cappuccino.",
+      "address": "4-5-3 Sakae, Naka Ward, Nagoya, Aichi"
+    },
+    "11": {
+      "name": "Ikoi Coffee",
+      "description": "A cafe in a renovated old house, known for pizza toast served on an iron plate.",
+      "address": "2-17-2 Meieki, Nishi Ward, Nagoya, Aichi"
+    },
+    "12": {
+      "name": "Bucyo Coffee",
+      "description": "A coffee shop that roasts its own beans, popular for its sweet red bean toast.",
+      "address": "1-10-9 Meieki-Minami, Nakamura Ward, Nagoya, Aichi"
+    },
+    "13": {
+      "name": "Hase Coffee",
+      "description": "A coffee house founded in 1954. Closed 11:00-14:00 on weekdays; mornings only on Saturday.",
+      "address": "3-11-2 Meieki, Nishi Ward, Nagoya, Aichi"
+    },
+    "14": {
+      "name": "Cafe Bon Voyage",
+      "description": "A Nagoya Station coffee house revived after about 20 years, known for its \"Shachibon\" sweet.",
+      "address": "1-1-4 Meieki, Nakamura Ward, Nagoya, Aichi"
+    },
+    "15": {
+      "name": "Coffee-only Shop Biggin",
+      "description": "A specialist in dark-roast coffee. No meals are served.",
+      "address": "3-4-26 Sakae, Naka Ward, Nagoya, Aichi"
+    },
+    "16": {
+      "name": "Nishihara Coffee Sakae",
+      "description": "A retro-style coffee shop, popular for its firm custard pudding.",
+      "address": "3-15-23 Nishiki, Naka Ward, Nagoya, Aichi"
+    },
+    "17": {
+      "name": "Coffee House Karasu",
+      "description": "A retro coffee house known for toast with red bean paste and cream. Smoking at all seats; adults only.",
+      "address": "1-12-2 Sakae, Naka Ward, Nagoya, Aichi"
+    },
+    "18": {
+      "name": "Fushimicho POPEYE",
+      "description": "A cafe serving Japanese set meals centered on fish. Breakfast is also available.",
+      "address": "2-2-36 Sakae, Naka Ward, Nagoya, Aichi"
+    },
+    "19": {
+      "name": "STILL THINKING COFFEE",
+      "description": "Serves charcoal-roasted coffee. Closed 1st and 3rd Wednesdays; closes at 18:00 on Sundays.",
+      "address": "2-10-8 Nishiki, Naka Ward, Nagoya, Aichi"
+    },
+    "20": {
+      "name": "Twilight Coffee Osu",
+      "description": "A cafe popular for its firm custard pudding. Cash only.",
+      "address": "3-1-35 Osu, Naka Ward, Nagoya, Aichi"
+    },
+    "21": {
+      "name": "CAFE TOLAND",
+      "description": "A spacious cafe with power outlets and free Wi-Fi. Open until 22:30 Friday to Sunday.",
+      "address": "4-11-5 Osu, Naka Ward, Nagoya, Aichi"
+    },
+    "22": {
+      "name": "Kannon Coffee Osu",
+      "description": "Choose your beans for drip coffee. Scones and other sweets are also available.",
+      "address": "2-17-25 Osu, Naka Ward, Nagoya, Aichi"
+    },
+    "23": {
+      "name": "Tenkaippin Nagoya Nishiki",
+      "description": "A ramen restaurant proud of its rich soup.",
+      "address": "3-13-34 Nishiki, Naka Ward, Nagoya, Aichi"
+    },
+    "24": {
+      "name": "Ippudo Nagoya Main Store",
+      "description": "A famous Hakata ramen restaurant.",
+      "address": "3-22-26 Sakae, Naka Ward, Nagoya, Aichi"
+    },
+    "25": {
+      "name": "Otaru Masazushi Sakae",
+      "description": "The Nagoya branch of a sushi restaurant from Otaru, Hokkaido. Reservation only; closed 15:00-17:00.",
+      "address": "3-3-1 Sakae, Naka Ward, Nagoya, Aichi"
+    },
+    "26": {
+      "name": "Torikai Sohonke Sakae LACHIC",
+      "description": "Proud of its Nagoya Cochin oyakodon.",
+      "address": "3-6-1 Sakae, Naka Ward, Nagoya, Aichi"
+    },
+    "27": {
+      "name": "Sekai no Yamachan Maruhachi Bettei",
+      "description": "A famous restaurant for Nagoya's famous tebasaki.",
+      "address": "1-19-30 Nishiki, Naka Ward, Nagoya, Aichi"
+    },
+    "28": {
+      "name": "Kishimen Yoshida ESCA",
+      "description": "A long-established restaurant for Nagoya's famous kishimen.",
+      "address": "6-9 Tsubaki-cho, Nakamura Ward, Nagoya, Aichi"
+    },
+    "29": {
+      "name": "Unagi Yondaime Kikukawa Midland Square Nagoya",
+      "description": "A long-established restaurant for Nagoya's famous eel.",
+      "address": "4-7-1 Meieki, Nakamura Ward, Nagoya, Aichi"
+    },
+    "30": {
+      "name": "Yabaton Nagoya Station Mitsui Building North",
+      "description": "A specialty restaurant for Nagoya's famous tonkatsu.",
+      "address": "4-8-18 Meieki, Nakamura Ward, Nagoya, Aichi"
+    },
+    "31": {
+      "name": "Tenkaippin Nagoya Fushimi",
+      "description": "A ramen restaurant with rich soup.",
+      "address": "1-4-10 Sakae, Naka Ward, Nagoya, Aichi"
+    },
+    "32": {
+      "name": "Gyu-Kaku Nagoya Sakae",
+      "description": "A restaurant where you can enjoy authentic yakiniku.",
+      "address": "3-17-15 Nishiki, Naka Ward, Nagoya, Aichi"
+    },
+    "33": {
+      "name": "Uotami Ozone Station",
+      "description": "A reasonable izakaya.",
+      "address": "3-13-16 Ozone, Kita Ward, Nagoya, Aichi"
+    },
+    "34": {
+      "name": "CoCo Ichibanya Meieki Sunroad",
+      "description": "A restaurant where you can enjoy authentic curry.",
+      "address": "4-7-25 Meieki, Nakamura Ward, Nagoya, Aichi"
+    },
+    "35": {
+      "name": "Hanamaru Udon AEON Town Chikusa",
+      "description": "Proud of its firm udon noodles.",
+      "address": "2-16-13 Chikusa, Chikusa Ward, Nagoya, Aichi"
+    },
+    "36": {
+      "name": "Saizeriya Terrasse Nayabashi",
+      "description": "A reasonable Italian restaurant.",
+      "address": "1-2-49 Sakae, Naka Ward, Nagoya, Aichi"
+    },
+    "37": {
+      "name": "Bamiyan Kakomachi",
+      "description": "A restaurant where you can enjoy authentic Chinese cuisine.",
+      "address": "5-1-7 Meieki-Minami, Nakamura Ward, Nagoya, Aichi"
+    },
+    "38": {
+      "name": "Ikinari Steak Nagoya Osu",
+      "description": "A restaurant where you can enjoy authentic steak.",
+      "address": "3-30-29 Osu, Naka Ward, Nagoya, Aichi"
+    },
+    "39": {
+      "name": "Chibo LaLaport Nagoya Minato AQULS",
+      "description": "A restaurant where you can enjoy authentic okonomiyaki.",
+      "address": "2-3-2 Komei, Minato Ward, Nagoya, Aichi"
+    },
+    "40": {
+      "name": "Ippachi Sakae-Nishiki (Chicken & Motsunabe)",
+      "description": "An izakaya serving domestic beef offal hotpot and Okumino Kojidori chicken from Gifu.",
+      "address": "3-10-13 Nishiki, Naka Ward, Nagoya, Aichi"
+    }
+  }
+}
