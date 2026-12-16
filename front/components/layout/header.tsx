@@ -2,7 +2,7 @@ import GenreTab from "./genre-tab";
 import Language from "./language";
 import Search from "./search";
 import BackButton from "../ui/backButton";
-import { type ApplyFilter } from "./filter";
+import { type ApplyFilter, type FilterForm } from "./filter";
 
 type HeaderProps = {
   getGenreTab?: boolean;
@@ -14,6 +14,11 @@ type HeaderProps = {
   onSearch?: (query: string) => void;
   onGenreChange?: (genre: string | null) => void;
   onFilterApply?: ApplyFilter;
+  onFilterFormChange?: (form: FilterForm | null) => void;
+  // 「戻る」で来たときに、前の条件を表示する
+  initialQuery?: string;
+  initialGenre?: string | null;
+  initialFilterForm?: FilterForm | null;
 };
 
 function Header({
@@ -26,6 +31,10 @@ function Header({
   onSearch,
   onGenreChange,
   onFilterApply,
+  onFilterFormChange,
+  initialQuery,
+  initialGenre,
+  initialFilterForm,
 }: HeaderProps) {
   return (
     <header
@@ -51,13 +60,16 @@ function Header({
       {(getSearch || getGenreTab) && (
         <div className="mt-2 flex flex-col gap-2">
           {getSearch && (
-            <Search onSearch={onSearch} />
+            <Search onSearch={onSearch} initialQuery={initialQuery} />
           )}
           {getGenreTab && (
             <GenreTab
               onFilterOpen={onFilterOpen}
               onGenreChange={onGenreChange}
               onFilterApply={onFilterApply}
+              onFilterFormChange={onFilterFormChange}
+              initialGenre={initialGenre}
+              initialFilterForm={initialFilterForm}
             />
           )}
         </div>

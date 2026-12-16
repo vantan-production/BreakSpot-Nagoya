@@ -4,6 +4,7 @@ import Header from "../../../components/layout/header";
 import { PhotoNote } from "../../../components/ui/photo-note";
 import TabBar from "../../../components/layout/navbar";
 import { useBookmarks } from "../../../components/ui/use-bookmarks";
+import { useListMemory } from "../../../components/ui/list-memory";
 import { Shop, type shopRequest } from "../../../api/shop";
 import { useState, useEffect } from "react";
 import { useTranslation } from "react-i18next";
@@ -15,6 +16,7 @@ export default function Bookmark() {
   const [status, setStatus] = useState<"loading" | "ready" | "error">(
     "loading"
   );
+  useListMemory("/bookmark", status === "ready");
 
   useEffect(() => {
     const fetchShops = async () => {

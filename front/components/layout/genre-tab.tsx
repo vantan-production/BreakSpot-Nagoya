@@ -6,31 +6,46 @@ import { useTranslation } from "react-i18next";
 
 import { type ApplyFilter, type FilterForm } from "./filter";
 
+const genreList = [
+  "retro",
+  "coffee",
+  "sweets",
+  "bakery",
+  "breakfast",
+  "morning",
+];
+
 type GenreTabProps = {
+  initialGenre?: string | null;
+  initialFilterForm?: FilterForm | null;
+  onFilterFormChange?: (form: FilterForm | null) => void;
   onFilterOpen?: (isOpen: boolean) => void;
   onGenreChange?: (genre: string | null) => void;
   onFilterApply?: ApplyFilter;
 };
 
 function GenreTab({
+  initialGenre = null,
+  initialFilterForm = null,
+  onFilterFormChange,
   onFilterOpen,
   onGenreChange,
   onFilterApply,
 }: GenreTabProps) {
   const { t } = useTranslation();
-  const [selectedIndex, setSelectedIndex] = useState<number | null>(null);
+  const [selectedIndex, setSelectedIndex] = useState<number | null>(
+    initialGenre ? genreList.indexOf(initialGenre) : null
+  );
   const [modaleOpen, setModaleOpen] = useState(false);
   // 開き直したときに、前回選んだ条件を表示する
-  const [filterForm, setFilterForm] = useState<FilterForm | null>(null);
+  const [filterForm, setFilterForm] = useState<FilterForm | null>(
+    initialFilterForm
+  );
 
-  const genreList = [
-    "retro",
-    "coffee",
-    "sweets",
-    "bakery",
-    "breakfast",
-    "morning",
-  ];
+  const handleFormChange = (form: FilterForm | null) => {
+    setFilterForm(form);
+    onFilterFormChange?.(form);
+  };
 
   const handleModaleOpen = () => {
     setModaleOpen(true);
@@ -100,7 +115,7 @@ function GenreTab({
           />
           <Filter
             initialForm={filterForm}
-            onFormChange={setFilterForm}
+            onFormChange={handleFormChange}
             onClose={handleModaleClose}
             onFilterApply={onFilterApply}
           />

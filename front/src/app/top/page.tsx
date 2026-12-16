@@ -4,7 +4,14 @@ import Header from "../../../components/layout/header";
 import { PhotoNote } from "../../../components/ui/photo-note";
 import TabBar from "../../../components/layout/navbar";
 import { Shop } from "../../../api/shop";
-import { FilterConditions } from "../../../components/layout/filter";
+import {
+  type FilterConditions,
+  type FilterForm,
+} from "../../../components/layout/filter";
+import {
+  useListMemory,
+  useReturnedConditions,
+} from "../../../components/ui/list-memory";
 import { matchesShop } from "../../../components/layout/match-shop";
 import { useState, useEffect } from "react";
 import { useTranslation } from "react-i18next";
@@ -17,18 +24,37 @@ type UserInfo = {
   token: string | null;
 };
 
+type ListConditions = {
+  filterParams: string;
+  filterForm: FilterForm | null;
+  genre: string | null;
+  query: string;
+};
+
 export default function ShopList() {
   const { t } = useTranslation();
+  const returned = useReturnedConditions<ListConditions>("/top");
   const [isFilterOpen, setIsFilterOpen] = useState(false);
   const [shops, setShops] = useState<shopRequest[]>([]);
   const [status, setStatus] = useState<"loading" | "ready" | "error">(
     "loading"
   );
   const [filterParams, setFilterParams] = useState<URLSearchParams>(
-    new URLSearchParams()
+    () => new URLSearchParams(returned?.filterParams)
   );
-  const [searchQuery, setSearchQuery] = useState("");
-  const [selectedGenre, setSelectedGenre] = useState<string | null>(null);
+  const [filterForm, setFilterForm] = useState<FilterForm | null>(
+    returned?.filterForm ?? null
+  );
+  const [searchQuery, setSearchQuery] = useState(returned?.query ?? "");
+  const [selectedGenre, setSelectedGenre] = useState<string | null>(
+    returned?.genre ?? null
+  );
+  useListMemory("/top", status === "ready", {
+    filterParams: filterParams.toString(),
+    filterForm,
+    genre: selectedGenre,
+    query: searchQuery,
+  } satisfies ListConditions);
   const [userInfo, setUserInfo] = useState<UserInfo>({
     userId: null,
     userName: null,
@@ -99,6 +125,10 @@ export default function ShopList() {
           onSearch={setSearchQuery}
           onGenreChange={handleGenreChange}
           onFilterApply={handleFilterApply}
+          onFilterFormChange={setFilterForm}
+          initialQuery={returned?.query}
+          initialGenre={returned?.genre}
+          initialFilterForm={returned?.filterForm}
         />
         <div className="h-2" />
         {translatedShops.some((shop) => shop.image_urls.length > 0) && (

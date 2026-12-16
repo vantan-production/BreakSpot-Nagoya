@@ -5,13 +5,16 @@ import { useTranslation } from "react-i18next";
 
 type SearchProps = {
   onSearch?: (query: string) => void;
+  initialQuery?: string;
 };
 
-function Search({ onSearch }: SearchProps) {
+function Search({ onSearch, initialQuery = "" }: SearchProps) {
   const { t } = useTranslation();
-  const [search, setSearch] = useState(true);
-  const [inputPH, setInputPH] = useState<string>("");
+  const [search, setSearch] = useState(!initialQuery);
+  const [inputPH, setInputPH] = useState<string>(initialQuery);
   const inputRef = useRef<HTMLInputElement>(null);
+  // 前の検索を戻して表示するときは、キーボードを出さない
+  const skipFocus = useRef(Boolean(initialQuery));
 
   // 入力するたびに結果へ反映する
   const handleChange = (value: string) => {
@@ -55,6 +58,10 @@ function Search({ onSearch }: SearchProps) {
   };
 
   useEffect(() => {
+    if (skipFocus.current) {
+      skipFocus.current = false;
+      return;
+    }
     if (inputPH) {
       setSearch(false);
     }
