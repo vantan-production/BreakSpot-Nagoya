@@ -3,15 +3,20 @@ import { useRouter } from "next/navigation";
 import Bookmark from "../ui/bookmark";
 import ShopImage from "../ui/shop-image";
 import { useTranslation } from "react-i18next";
+import { hoursOn } from "../ui/opening-hours";
 import { type shopRequest } from "../../api/shop";
 
 type Props = {
   shop: shopRequest;
+  // この日の営業時間を出す。なければ今日
+  date?: Date;
 };
 
-export function Card({ shop }: Props) {
+export function Card({ shop, date }: Props) {
   const router = useRouter();
   const { t } = useTranslation();
+
+  const hours = hoursOn(shop.hours, date);
 
   const translatedName = t(`shops.${shop.id}.name`, {
     defaultValue: shop.name,
@@ -39,7 +44,9 @@ export function Card({ shop }: Props) {
         </div>
         <div className="w-full flex gap-x-2 items-center justify-between">
           <div className="text-black small whitespace-nowrap">
-            {shop.opens_at?.slice(0, 5)}-{shop.closes_at?.slice(0, 5)}
+            {hours.length > 0
+              ? hours.map((time) => <div key={time}>{time}</div>)
+              : t("closed")}
           </div>
           <div className="bg-beige rounded-full text-black small w-fit shrink-0 px-2">
             {shop.min_budget === null ? "-" : `¥${shop.min_budget}~`}

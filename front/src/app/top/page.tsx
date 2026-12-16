@@ -12,17 +12,15 @@ import {
   useListMemory,
   useReturnedConditions,
 } from "../../../components/ui/list-memory";
+import {
+  nagoyaNow,
+  toDateParam,
+  toTime,
+} from "../../../components/ui/opening-hours";
 import { matchesShop } from "../../../components/layout/match-shop";
 import { useState, useEffect } from "react";
 import { useTranslation } from "react-i18next";
 import { type shopRequest } from "../../../api/shop";
-import Cookies from 'js-cookie';
-
-type UserInfo = {
-  userId: number | null;
-  userName: string | null;
-  token: string | null;
-};
 
 type ListConditions = {
   filterParams: string;
@@ -55,32 +53,17 @@ export default function ShopList() {
     genre: selectedGenre,
     query: searchQuery,
   } satisfies ListConditions);
-  const [userInfo, setUserInfo] = useState<UserInfo>({
-    userId: null,
-    userName: null,
-    token: null,
-  });
-
-  useEffect(() => {
-    const token = Cookies.get("token");
-    const userId = Cookies.get("user_id");
-    const userName = Cookies.get("user_name");
-
-    setUserInfo({
-      userId: userId ? parseInt(userId, 10) : null,
-      userName: userName || null,
-      token: token || null,
-    });
-  }, []);
 
   useEffect(() => {
     const params = new URLSearchParams(filterParams);
     if (selectedGenre) {
       params.append("genre", selectedGenre);
     }
-    // 時間がたってから調べ直したときも、今の時刻から閉店までで判定する
+    // 「今日」で絞り込んだまま時間や日付が変わっても、今の日時で判定する
     if (params.has("from_time")) {
-      params.set("from_time", new Date().toTimeString().slice(0, 5));
+      const now = nagoyaNow();
+      params.set("date", toDateParam(now));
+      params.set("from_time", toTime(now));
     }
 
     // 続けて条件を変えたときに、古い結果で上書きしない
@@ -94,7 +77,7 @@ export default function ShopList() {
     return () => {
       active = false;
     };
-  }, [filterParams, selectedGenre, userInfo.token]);
+  }, [filterParams, selectedGenre]);
 
   const handleFilterApply = (
     conditions: FilterConditions,
@@ -106,6 +89,13 @@ export default function ShopList() {
   const handleGenreChange = (genre: string | null) => {
     setSelectedGenre(genre);
   };
+
+  // 絞り込みで先の日付を選んでいるときは、その日の営業時間を出す
+  const filterDate =
+    !filterParams.has("from_time") &&
+    filterForm?.year && filterForm.month && filterForm.day
+      ? new Date(filterForm.year, filterForm.month - 1, filterForm.day)
+      : undefined;
 
   const matchedShops = shops.filter((shop) => matchesShop(shop, searchQuery, t));
 
@@ -142,7 +132,7 @@ export default function ShopList() {
         {translatedShops.length > 0 ? (
           translatedShops.map((item) => (
             <div className="py-1" key={item.id}>
-              <Card shop={item} />
+              <Card shop={item} date={filterDate} />
             </div>
           ))
         ) : (
