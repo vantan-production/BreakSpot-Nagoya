@@ -11,6 +11,7 @@ export type shopRequest = {
   closes_at: string;
   latitude: number;
   longitude: number;
+  google_place_id: string | null;
   is_sun: number,
   is_mon: number,
   is_tue: number,

@@ -7,6 +7,8 @@ import Bookmark from "../../../components/ui/bookmark";
 import { PhotoNote } from "../../../components/ui/photo-note";
 import Navbar from "../../../components/layout/navbar";
 import { Shop } from "../../../api/shop";
+import { fetchGooglePlace, type GooglePlace } from "../../../api/google-place";
+import { GoogleCredit } from "../../../components/ui/google-credit";
 import { travelMap } from "../../../api/lib/travelMap";
 import { useSearchParams } from "next/navigation";
 import ShopDetailHead from "../../../components/features/shop-detail-head";
@@ -24,6 +26,10 @@ function ShopInfoContent() {
   const [shopInfo, setShopInfo] = useState<shopRequest>();
   const [loading, setLoading] = useState(true);
   const [travelTime, setTravelTime] = useState<travelMapResponse | null>(null);
+  const [googlePlace, setGooglePlace] = useState<GooglePlace | null>(null);
+  // Google の情報を待つ間は、仮の住所や電話番号を見せない
+  const [googleLoading, setGoogleLoading] = useState(true);
+  const { t, i18n } = useTranslation();
 
   const fetchMapData = async (address: string) => {
     if (!address) {
@@ -76,7 +82,6 @@ function ShopInfoContent() {
         if (selectedShop) {
           setShopInfo(selectedShop);
           setSelectedImageIndex(0); // 初期化
-          await fetchMapData(selectedShop.address);
         }
       }
     } catch (error) {
@@ -91,12 +96,27 @@ function ShopInfoContent() {
   }, [shopId]);
 
   useEffect(() => {
-    if (shopInfo?.address) {
-      fetchMapData(shopInfo.address);
-    }
-  }, [shopInfo?.address]);
+    if (!shopInfo) return;
+    let active = true;
 
-  const { t } = useTranslation();
+    const loadDetails = async () => {
+      setGoogleLoading(true);
+      setGooglePlace(null);
+      setTravelTime(null);
+      const place = shopInfo.google_place_id
+        ? await fetchGooglePlace(shopInfo.id, i18n.language)
+        : null;
+      if (!active) return;
+      setGooglePlace(place);
+      setGoogleLoading(false);
+      fetchMapData(place?.address ?? shopInfo.address);
+    };
+    loadDetails();
+
+    return () => {
+      active = false;
+    };
+  }, [shopInfo, i18n.language]);
 
   const translatedShopInfo = shopInfo
     ? {
@@ -111,6 +131,16 @@ function ShopInfoContent() {
       }
     : null;
 
+  // Google の写真があるときは、イメージ写真を並べない
+  const showSamplePhotos =
+    !googleLoading &&
+    !googlePlace?.photo &&
+    (shopInfo?.image_urls.length ?? 0) > 0;
+  const address = googlePlace?.address ?? translatedShopInfo?.address;
+  const phoneNumber = googlePlace
+    ? googlePlace.phone_number ?? "-"
+    : shopInfo?.phone_number;
+
   return (
     <div className="bg-beige min-h-dvh pb-[calc(env(safe-area-inset-bottom)+56px)]">
       <Header
@@ -121,8 +151,16 @@ function ShopInfoContent() {
       />
       {translatedShopInfo && (
         <div className="pt-3">
-          <ShopDetailHead shop={translatedShopInfo} />
-          {translatedShopInfo.image_urls.length > 0 && <PhotoNote />}
+          <ShopDetailHead
+            shop={{
+              ...translatedShopInfo,
+              name: googlePlace?.name ?? translatedShopInfo.name,
+              image_urls: googleLoading ? [] : translatedShopInfo.image_urls,
+            }}
+            googlePhotoUrl={googlePlace?.photo?.url}
+          />
+          {googlePlace && <GoogleCredit place={googlePlace} />}
+          {showSamplePhotos && <PhotoNote />}
         </div>
       )}
       {shopInfo && shopInfo.image_urls.length > 0 && isModalOpen && (
@@ -191,7 +229,7 @@ function ShopInfoContent() {
 
       <div className="flex justify-center flex-col my-2 mx-1">
         <div className="flex gap-2 overflow-x-auto px-2">
-          {shopInfo && shopInfo.image_urls.length > 0 ? (
+          {shopInfo && showSamplePhotos ? (
             shopInfo.image_urls.map((image, index) => (
               <Image
                 key={index}
@@ -209,6 +247,8 @@ function ShopInfoContent() {
         </div>
       </div>
       <Omiyage />
+      {/* 上の写真が Google のものでも、お土産の写真はイメージなので断りを入れる */}
+      {!showSamplePhotos && !googleLoading && <PhotoNote />}
       <div className="flex flex-col justify-center my-2 mx-3">
         <div className="bg-green h-fit w-full radius-3">
           <div className="flex justify-end">
@@ -238,16 +278,33 @@ function ShopInfoContent() {
 
           <div className="grid grid-cols-[4fr_6fr] gap-x-3 text-black px-4 pt-3 pb-3">
             <p className="font-bold h4">Address</p>
-            <p className="p min-w-0 break-words">{translatedShopInfo?.address}</p>
+            <p className="p min-w-0 break-words">
+              {googleLoading ? "…" : address}
+            </p>
           </div>
 
           <div className=" bg-black h-[0.3px] mx-2"></div>
 
           <div className="grid grid-cols-[4fr_6fr] gap-x-3 text-black px-4 pt-3 pb-3">
             <p className="font-bold h4">Business hours</p>
-            <p className="p min-w-0 break-words">
-              {shopInfo?.opens_at?.slice(0, 5)} ～ {shopInfo?.closes_at?.slice(0, 5)}
-            </p>
+            <div className="p min-w-0 break-words">
+              {googleLoading ? (
+                "…"
+              ) : googlePlace ? (
+                googlePlace.opening_hours.length > 0 ? (
+                  googlePlace.opening_hours.map((hours) => (
+                    <p key={hours}>{hours}</p>
+                  ))
+                ) : (
+                  "-"
+                )
+              ) : (
+                <>
+                  {shopInfo?.opens_at?.slice(0, 5)} ～{" "}
+                  {shopInfo?.closes_at?.slice(0, 5)}
+                </>
+              )}
+            </div>
           </div>
 
           <div className="bg-black h-[0.3px] mx-2"></div>
@@ -261,8 +318,23 @@ function ShopInfoContent() {
 
           <div className="grid grid-cols-[4fr_6fr] gap-x-3 text-black px-4 pt-3 pb-2">
             <p className="font-bold h4">Tell</p>
-            <p className="p min-w-0 break-words">{shopInfo?.phone_number}</p>
+            <p className="p min-w-0 break-words">
+              {googleLoading ? "…" : phoneNumber}
+            </p>
           </div>
+
+          {googlePlace?.rating && (
+            <>
+              <div className="bg-black h-[0.3px] mx-2"></div>
+
+              <div className="grid grid-cols-[4fr_6fr] gap-x-3 text-black px-4 pt-3 pb-3">
+                <p className="font-bold h4">Rating</p>
+                <p className="p min-w-0 break-words">
+                  ★ {googlePlace.rating} ({googlePlace.rating_count})
+                </p>
+              </div>
+            </>
+          )}
         </div>
       </div>
       <Go />

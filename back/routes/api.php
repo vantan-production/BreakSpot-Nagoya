@@ -3,6 +3,7 @@
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Route;
 use App\Http\Controllers\ShopTableController;
+use App\Http\Controllers\ShopGoogleController;
 use App\Http\Controllers\TravelPlansTableController;
 use App\Http\Controllers\WaypointTableController;
 use App\Http\Controllers\UserController;
@@ -10,6 +11,7 @@ use App\Http\Controllers\BookmarkController;
 
 Route::get('/shop', [ShopTableController::class, 'index']);
 Route::get('/shop/{id}', [ShopTableController::class, 'show']);
+Route::get('/shop/{id}/google', [ShopGoogleController::class, 'show'])->whereNumber('id');
 
 Route::get('/user', [UserController::class, 'index']);
 Route::post('/user/register', [UserController::class, 'store']);

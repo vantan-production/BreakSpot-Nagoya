@@ -21,6 +21,7 @@ class ShopTableController extends Controller
             'phone_number',
             'latitude',
             'longitude',
+            'google_place_id',
             'is_sun',
             'is_mon',
             'is_tue',
@@ -65,7 +66,8 @@ class ShopTableController extends Controller
 
         if (isset($filters['staying_time'])) {
             $stayingTimeMinutes = (int)$filters['staying_time'];
-            $query->whereRaw('TIMESTAMPDIFF(MINUTE, CONCAT(CURDATE(), " ", opens_at), CONCAT(CURDATE(), " ", closes_at)) >= ?', [$stayingTimeMinutes]);
+            // 閉店が翌日になる店（18:00〜02:00 など）も正しく計算する
+            $query->whereRaw('MOD(TIME_TO_SEC(closes_at) - TIME_TO_SEC(opens_at) + 86400, 86400) / 60 >= ?', [$stayingTimeMinutes]);
         }
 
         $shops = $query->get();
