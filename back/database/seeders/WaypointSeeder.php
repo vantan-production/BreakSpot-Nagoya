@@ -37,7 +37,7 @@ class WaypointSeeder extends Seeder
 
         Waypoint::create([
             'travel_plan_id' => 2,
-            'shop_id' => 5, // タリーズコーヒー 名古屋パルコ店
+            'shop_id' => 5, // コンパル サンロード店
             'time' => '15:00:00',
         ]);
 
@@ -56,7 +56,7 @@ class WaypointSeeder extends Seeder
 
         Waypoint::create([
             'travel_plan_id' => 3,
-            'shop_id' => 5, // タリーズコーヒー 名古屋パルコ店
+            'shop_id' => 5, // コンパル サンロード店
             'time' => '14:00:00',
         ]);
 
@@ -76,7 +76,7 @@ class WaypointSeeder extends Seeder
         // Travel Plan 5 (yui) のウェイポイント
         Waypoint::create([
             'travel_plan_id' => 5,
-            'shop_id' => 5, // タリーズコーヒー 名古屋パルコ店
+            'shop_id' => 5, // コンパル サンロード店
             'time' => '09:00:00',
         ]);
 
