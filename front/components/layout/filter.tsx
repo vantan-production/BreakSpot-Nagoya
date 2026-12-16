@@ -5,7 +5,12 @@ import "rc-slider/assets/index.css";
 import { useState } from "react";
 import { useTranslation } from "react-i18next";
 import Select from "react-select";
-import { DATE_LOCALES } from "../ui/opening-hours";
+import {
+  DATE_LOCALES,
+  nagoyaNow,
+  toDateParam,
+  toTime,
+} from "../ui/opening-hours";
 
 export type FilterConditions = {
   min_budget?: number;
@@ -76,7 +81,7 @@ function Filter({
     new Intl.DateTimeFormat(DATE_LOCALES[i18n.language] ?? "en", options).format(
       date
     );
-  const today = new Date();
+  const today = nagoyaNow();
   const [defaultValues, setDefaultValues] = useState(
     initialForm?.budget ?? [0, 20000]
   );
@@ -145,23 +150,16 @@ function Filter({
       "3h": 180,
     };
     const date = year && month && day ? new Date(year, month - 1, day) : null;
-    const now = new Date();
+    const now = nagoyaNow();
     const isToday = date?.toDateString() === now.toDateString();
 
     const conditions: FilterConditions = {
       min_budget: defaultValues[0] !== minBudget ? defaultValues[0] : undefined,
       max_budget: defaultValues[1] !== maxBudget ? defaultValues[1] : undefined,
-      date: date
-        ? [
-            date.getFullYear(),
-            String(date.getMonth() + 1).padStart(2, "0"),
-            String(date.getDate()).padStart(2, "0"),
-          ].join("-")
-        : undefined,
+      date: date ? toDateParam(date) : undefined,
       staying_time: selectedTime ? timeToMinutes[selectedTime] : undefined,
       // 今日を選んだときは、今の時刻から閉店までの時間で調べる
-      from_time:
-        selectedTime && isToday ? now.toTimeString().slice(0, 5) : undefined,
+      from_time: selectedTime && isToday ? toTime(now) : undefined,
     };
 
     onFormChange({ time: selectedTime, year, month, day, budget: defaultValues });

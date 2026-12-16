@@ -6,7 +6,7 @@
   "address": "Address",
   "businessHours": "Business hours",
   "closed": "Closed",
-  "closedWeeks": "closed on week {{weeks}} of the month",
+  "closedWeeks": "closed {{weeks}} of the month",
   "budget": "Budget",
   "phone": "Phone",
   "rating": "Rating",

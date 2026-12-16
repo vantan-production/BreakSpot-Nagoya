@@ -16,7 +16,7 @@ export function Card({ shop, date }: Props) {
   const router = useRouter();
   const { t } = useTranslation();
 
-  const hours = hoursOn(shop.hours, date ?? new Date());
+  const hours = hoursOn(shop.hours, date);
 
   const translatedName = t(`shops.${shop.id}.name`, {
     defaultValue: shop.name,

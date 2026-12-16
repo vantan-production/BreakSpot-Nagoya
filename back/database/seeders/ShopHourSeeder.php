@@ -163,6 +163,10 @@ class ShopHourSeeder extends Seeder
             }
         }
 
-        DB::table('shop_hours')->insert($rows);
+        // もう一度実行しても重複しないように、入れ直す
+        DB::transaction(function () use ($rows) {
+            DB::table('shop_hours')->whereIn('shop_id', array_keys(self::HOURS))->delete();
+            DB::table('shop_hours')->insert($rows);
+        });
     }
 }

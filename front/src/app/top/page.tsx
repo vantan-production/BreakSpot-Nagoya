@@ -12,6 +12,11 @@ import {
   useListMemory,
   useReturnedConditions,
 } from "../../../components/ui/list-memory";
+import {
+  nagoyaNow,
+  toDateParam,
+  toTime,
+} from "../../../components/ui/opening-hours";
 import { matchesShop } from "../../../components/layout/match-shop";
 import { useState, useEffect } from "react";
 import { useTranslation } from "react-i18next";
@@ -54,9 +59,11 @@ export default function ShopList() {
     if (selectedGenre) {
       params.append("genre", selectedGenre);
     }
-    // 時間がたってから調べ直したときも、今の時刻から閉店までで判定する
+    // 「今日」で絞り込んだまま時間や日付が変わっても、今の日時で判定する
     if (params.has("from_time")) {
-      params.set("from_time", new Date().toTimeString().slice(0, 5));
+      const now = nagoyaNow();
+      params.set("date", toDateParam(now));
+      params.set("from_time", toTime(now));
     }
 
     // 続けて条件を変えたときに、古い結果で上書きしない
@@ -83,8 +90,9 @@ export default function ShopList() {
     setSelectedGenre(genre);
   };
 
-  // 絞り込みで日付を選んでいるときは、その日の営業時間を出す
+  // 絞り込みで先の日付を選んでいるときは、その日の営業時間を出す
   const filterDate =
+    !filterParams.has("from_time") &&
     filterForm?.year && filterForm.month && filterForm.day
       ? new Date(filterForm.year, filterForm.month - 1, filterForm.day)
       : undefined;
