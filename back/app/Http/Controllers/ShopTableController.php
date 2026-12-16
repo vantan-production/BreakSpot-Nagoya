@@ -60,14 +60,21 @@ class ShopTableController extends Controller
         }
 
         if (isset($filters['genre']) && $filters['genre']) {
-            $genre = $filters['genre'];
-            $query->where('description', 'LIKE', '%' . $genre . '%');
+            $query->whereJsonContains('genres', $filters['genre']);
         }
 
         if (isset($filters['staying_time'])) {
             $stayingTimeMinutes = (int)$filters['staying_time'];
-            // 閉店が翌日になる店（18:00〜02:00 など）も正しく計算する
-            $query->whereRaw('MOD(TIME_TO_SEC(closes_at) - TIME_TO_SEC(opens_at) + 86400, 86400) / 60 >= ?', [$stayingTimeMinutes]);
+            // from_time（今の時刻）があれば、その時刻から閉店までの長さで調べる
+            $fromTime = (string) ($filters['from_time'] ?? '');
+            if (!preg_match('/^([01]\d|2[0-3]):[0-5]\d$/', $fromTime)) {
+                $fromTime = '00:00';
+            }
+            // 閉店が翌日になる店（18:00〜02:00 など）は24時間を足す
+            $query->whereRaw(
+                '(TIME_TO_SEC(closes_at) + IF(closes_at <= opens_at, 86400, 0) - GREATEST(TIME_TO_SEC(opens_at), TIME_TO_SEC(?))) / 60 >= ?',
+                [$fromTime, $stayingTimeMinutes]
+            );
         }
 
         $shops = $query->get();

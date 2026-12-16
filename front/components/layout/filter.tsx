@@ -2,7 +2,8 @@
 
 import Slider from "rc-slider";
 import "rc-slider/assets/index.css";
-import { useEffect, useState } from "react";
+import { useState } from "react";
+import { useTranslation } from "react-i18next";
 import Select from "react-select";
 
 export type FilterConditions = {
@@ -10,7 +11,22 @@ export type FilterConditions = {
   max_budget?: number;
   day_of_week?: number;
   staying_time?: number;
+  from_time?: string;
 };
+
+// 絞り込み画面で選んだ内容
+export type FilterForm = {
+  time: string | null;
+  year: number | null;
+  month: number | null;
+  day: number | null;
+  budget: number[];
+};
+
+export type ApplyFilter = (
+  conditions: FilterConditions,
+  params: URLSearchParams
+) => void;
 
 export const buildFilterParams = (
   conditions: FilterConditions,
@@ -30,6 +46,9 @@ export const buildFilterParams = (
   if (conditions.staying_time !== undefined) {
     params.append("staying_time", conditions.staying_time.toString());
   }
+  if (conditions.from_time !== undefined) {
+    params.append("from_time", conditions.from_time);
+  }
   if (genre) {
     params.append("genre", genre);
   }
@@ -38,19 +57,29 @@ export const buildFilterParams = (
 };
 
 type FilterProps = {
+  initialForm: FilterForm | null;
+  onFormChange: (form: FilterForm | null) => void;
   onClose?: () => void;
-  onFilterApply?: (
-    conditions: FilterConditions,
-    params: URLSearchParams
-  ) => void;
+  onFilterApply?: ApplyFilter;
 };
 
-function Filter({ onClose, onFilterApply }: FilterProps) {
-  const [defaultValues, setDefaultValues] = useState([0, 20000]);
+function Filter({
+  initialForm,
+  onFormChange,
+  onClose,
+  onFilterApply,
+}: FilterProps) {
+  const { t } = useTranslation();
+  const today = new Date();
+  const [defaultValues, setDefaultValues] = useState(
+    initialForm?.budget ?? [0, 20000]
+  );
   const minBudget = 0;
   const maxBudget = 20000;
 
-  const [selectedTime, setSelectedTime] = useState<string | null>(null);
+  const [selectedTime, setSelectedTime] = useState<string | null>(
+    initialForm?.time ?? null
+  );
 
   const getButtonStyle = (value: string) => ({
     backgroundColor:
@@ -58,16 +87,15 @@ function Filter({ onClose, onFilterApply }: FilterProps) {
     color: selectedTime === value ? "var(--color-white)" : "var(--color-black)",
   });
 
-  const [year, setYear] = useState<number | null>(null);
-  const [month, setMonth] = useState<number | null>(null);
-  const [day, setDay] = useState<number | null>(null);
-
-  useEffect(() => {
-    const today = new Date();
-    setYear(today.getFullYear());
-    setMonth(today.getMonth() + 1);
-    setDay(today.getDate());
-  }, []);
+  const [year, setYear] = useState<number | null>(
+    initialForm?.year ?? today.getFullYear()
+  );
+  const [month, setMonth] = useState<number | null>(
+    initialForm?.month ?? today.getMonth() + 1
+  );
+  const [day, setDay] = useState<number | null>(
+    initialForm?.day ?? today.getDate()
+  );
 
   const START_YEAR = 1980;
   const END_YEAR = new Date().getFullYear() + 10;
@@ -86,13 +114,40 @@ function Filter({ onClose, onFilterApply }: FilterProps) {
     label: `${i + 1}日`,
   }));
 
-  const [decision, setDecision] = useState(false);
+  const handleClear = () => {
+    onFormChange(null);
+    onFilterApply?.({}, new URLSearchParams());
+    onClose?.();
+  };
 
-  useEffect(() => {
-    if (selectedTime || defaultValues[0] !== 0 || defaultValues[1] !== 20000) {
-      setDecision(true);
-    }
-  }, [selectedTime, defaultValues]);
+  const handleApply = () => {
+    const timeToMinutes: { [key: string]: number } = {
+      "30 min": 30,
+      "1h": 60,
+      "1h 30min": 90,
+      "2h": 120,
+      "2h 30min": 150,
+      "3h": 180,
+    };
+    const date = year && month && day ? new Date(year, month - 1, day) : null;
+    const now = new Date();
+    const isToday = date?.toDateString() === now.toDateString();
+
+    const conditions: FilterConditions = {
+      min_budget: defaultValues[0] !== minBudget ? defaultValues[0] : undefined,
+      max_budget: defaultValues[1] !== maxBudget ? defaultValues[1] : undefined,
+      day_of_week: date?.getDay(),
+      staying_time: selectedTime ? timeToMinutes[selectedTime] : undefined,
+      // 今日を選んだときは、今の時刻から閉店までの時間で調べる
+      from_time:
+        selectedTime && isToday ? now.toTimeString().slice(0, 5) : undefined,
+    };
+
+    onFormChange({ time: selectedTime, year, month, day, budget: defaultValues });
+    onFilterApply?.(conditions, buildFilterParams(conditions));
+    onClose?.();
+  };
+
   return (
     <div className="app-bottom bg-beige max-h-[88dvh] overflow-y-auto rounded-t-[32px] px-6 z-90">
       <div className="flex justify-center items-center">
@@ -118,7 +173,11 @@ function Filter({ onClose, onFilterApply }: FilterProps) {
               className={`text-base bg-white h-11 px-1 rounded-xl cursor-pointer flex items-center justify-center drop-shadow-1${
                 option.className ? " " + option.className : ""
               }`}
-              onClick={() => setSelectedTime(option.value)}
+              onClick={() =>
+                setSelectedTime(
+                  selectedTime === option.value ? null : option.value
+                )
+              }
               style={getButtonStyle(option.value)}
             >
               {option.label}
@@ -208,48 +267,18 @@ function Filter({ onClose, onFilterApply }: FilterProps) {
           {defaultValues[1].toLocaleString("ja-JP")}
         </div>
       </div>
-      <div className="flex items-center justify-end w-full mt-4 pb-5">
+      <div className="flex items-center w-full gap-3 mt-4 pb-5">
         <button
-          onClick={() => {
-            if (decision) {
-              const timeToMinutes: { [key: string]: number } = {
-                "30 min": 30,
-                "1h": 60,
-                "1h 30min": 90,
-                "2h": 120,
-                "2h 30min": 150,
-                "3h": 180,
-              };
-
-              let dayOfWeek: number | undefined;
-              if (year && month && day) {
-                const date = new Date(year, month - 1, day);
-                dayOfWeek = date.getDay();
-              }
-
-              const conditions: FilterConditions = {
-                min_budget:
-                  defaultValues[0] !== 0 ? defaultValues[0] : undefined,
-                max_budget:
-                  defaultValues[1] !== 20000 ? defaultValues[1] : undefined,
-                day_of_week: dayOfWeek,
-                staying_time: selectedTime
-                  ? timeToMinutes[selectedTime]
-                  : undefined,
-              };
-
-              const params = buildFilterParams(conditions);
-              onFilterApply?.(conditions, params);
-              onClose?.();
-            } else {
-              null;
-            }
-          }}
-          className={` w-full h-12 radius-3 text-base ${
-            decision
-              ? "bg-green text-white"
-              : "bg-white border-1 border-black text-black"
-          }`}
+          type="button"
+          onClick={handleClear}
+          className="h-12 flex-1 radius-3 border-1 border-black bg-white text-base text-black"
+        >
+          {t("clearFilter", { defaultValue: "Clear" })}
+        </button>
+        <button
+          type="button"
+          onClick={handleApply}
+          className="h-12 flex-[2] radius-3 bg-green text-base text-white"
         >
           Apply
         </button>

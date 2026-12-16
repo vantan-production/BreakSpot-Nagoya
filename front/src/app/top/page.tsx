@@ -5,6 +5,7 @@ import { PhotoNote } from "../../../components/ui/photo-note";
 import TabBar from "../../../components/layout/navbar";
 import { Shop } from "../../../api/shop";
 import { FilterConditions } from "../../../components/layout/filter";
+import { matchesShop } from "../../../components/layout/match-shop";
 import { useState, useEffect } from "react";
 import { useTranslation } from "react-i18next";
 import { type shopRequest } from "../../../api/shop";
@@ -23,6 +24,7 @@ export default function ShopList() {
   const [filterParams, setFilterParams] = useState<URLSearchParams>(
     new URLSearchParams()
   );
+  const [searchQuery, setSearchQuery] = useState("");
   const [selectedGenre, setSelectedGenre] = useState<string | null>(null);
   const [userInfo, setUserInfo] = useState<UserInfo>({
     userId: null,
@@ -42,26 +44,20 @@ export default function ShopList() {
     });
   }, []);
 
-  const fetchShops = async (params?: URLSearchParams) => {
-    try {
-      const res = await Shop(params);
-      if (res.success && res.data.length > 0) {
-        setShops(res.data);
-      } else {
-        setShops([]);
-      }
-    } catch (error) {
-      console.error(error);
-      setShops([]);
-    }
-  };
-
   useEffect(() => {
     const params = new URLSearchParams(filterParams);
     if (selectedGenre) {
       params.append("genre", selectedGenre);
     }
-    fetchShops(params);
+
+    // 続けて条件を変えたときに、古い結果で上書きしない
+    let active = true;
+    Shop(params).then((res) => {
+      if (active) setShops(res.success ? res.data : []);
+    });
+    return () => {
+      active = false;
+    };
   }, [filterParams, selectedGenre, userInfo.token]);
 
   const handleFilterApply = (
@@ -75,11 +71,9 @@ export default function ShopList() {
     setSelectedGenre(genre);
   };
 
-  const handleFilteredShopsChange = (filteredShops: any[]) => {
-    setShops(filteredShops);
-  };
+  const matchedShops = shops.filter((shop) => matchesShop(shop, searchQuery, t));
 
-  const translatedShops = shops.map((shop) => ({
+  const translatedShops = matchedShops.map((shop) => ({
     ...shop,
     name: t(`shops.${shop.id}.name`, { defaultValue: shop.name }),
     description: t(`shops.${shop.id}.description`, {
@@ -97,13 +91,16 @@ export default function ShopList() {
           getSearch={true}
           getBackButton={false}
           onFilterOpen={setIsFilterOpen}
+          onSearch={setSearchQuery}
+          onGenreChange={handleGenreChange}
+          onFilterApply={handleFilterApply}
         />
         <div className="h-2" />
         {translatedShops.some((shop) => shop.image_urls.length > 0) && (
           <PhotoNote />
         )}
         {translatedShops.length > 0 ? (
-          translatedShops.slice(0, 20).map((item) => (
+          translatedShops.map((item) => (
             <div className="py-1" key={item.id}>
               <Card shop={item} />
             </div>

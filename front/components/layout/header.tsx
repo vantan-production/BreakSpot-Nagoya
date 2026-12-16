@@ -2,7 +2,7 @@ import GenreTab from "./genre-tab";
 import Language from "./language";
 import Search from "./search";
 import BackButton from "../ui/backButton";
-import { FilterConditions } from "./filter";
+import { type ApplyFilter } from "./filter";
 
 type HeaderProps = {
   getGenreTab?: boolean;
@@ -11,10 +11,9 @@ type HeaderProps = {
   getBackButton?: boolean;
   onFilterOpen?: (isOpen: boolean) => void;
   className?: string;
-  onFilteredShopsChange?: (shops: ShopData[]) => void;
-  filteredShops?: ShopData[];
-  onGenreChange?: (genre: string) => void;
-  onFilterApply?: (conditions: FilterConditions) => void;
+  onSearch?: (query: string) => void;
+  onGenreChange?: (genre: string | null) => void;
+  onFilterApply?: ApplyFilter;
 };
 
 function Header({
@@ -24,8 +23,7 @@ function Header({
   getBackButton,
   onFilterOpen,
   className,
-  onFilteredShopsChange,
-  filteredShops,
+  onSearch,
   onGenreChange,
   onFilterApply,
 }: HeaderProps) {
@@ -53,10 +51,7 @@ function Header({
       {(getSearch || getGenreTab) && (
         <div className="mt-2 flex flex-col gap-2">
           {getSearch && (
-            <Search
-              onFilteredShopsChange={onFilteredShopsChange}
-              filteredShops={filteredShops}
-            />
+            <Search onSearch={onSearch} />
           )}
           {getGenreTab && (
             <GenreTab

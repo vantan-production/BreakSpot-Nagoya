@@ -5,6 +5,7 @@ import GoogleMapComponent from "../../../components/features/google-map";
 import { useState } from "react";
 
 export default function Map() {
+  const [searchQuery, setSearchQuery] = useState("");
   const [isMapIntercepted, setIsMapIntercepted] = useState(false);
 
   return (
@@ -14,10 +15,12 @@ export default function Map() {
         getLanguage={true}
         getSearch={true}
         getBackButton={false}
+        onSearch={setSearchQuery}
       />
       <div className="-mt-4 min-h-0 flex-1">
         <GoogleMapComponent
           className="h-full w-full"
+          searchQuery={searchQuery}
           onMapIntercepted={() => setIsMapIntercepted(true)}
         />
       </div>

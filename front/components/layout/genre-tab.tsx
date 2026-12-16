@@ -3,12 +3,12 @@
 import Filter from "./filter";
 import { useState } from "react";
 
-import { FilterConditions } from "./filter";
+import { type ApplyFilter, type FilterForm } from "./filter";
 
 type GenreTabProps = {
   onFilterOpen?: (isOpen: boolean) => void;
   onGenreChange?: (genre: string | null) => void;
-  onFilterApply?: (conditions: FilterConditions) => void;
+  onFilterApply?: ApplyFilter;
 };
 
 function GenreTab({
@@ -18,6 +18,8 @@ function GenreTab({
 }: GenreTabProps) {
   const [selectedIndex, setSelectedIndex] = useState<number | null>(null);
   const [modaleOpen, setModaleOpen] = useState(false);
+  // 開き直したときに、前回選んだ条件を表示する
+  const [filterForm, setFilterForm] = useState<FilterForm | null>(null);
 
   const genreList = [
     "retro",
@@ -76,7 +78,7 @@ function GenreTab({
             width="24"
             height="24"
             viewBox="0 0 24 24"
-            fill="none"
+            fill={filterForm ? "#050505" : "none"}
           >
             <path
               d="M22 3H2L10 12.46V19L14 21V12.46L22 3Z"
@@ -96,7 +98,12 @@ function GenreTab({
             onClick={handleModaleClose}
             className="fixed inset-0 bg-black/50 z-30"
           />
-          <Filter onClose={handleModaleClose} onFilterApply={onFilterApply} />
+          <Filter
+            initialForm={filterForm}
+            onFormChange={setFilterForm}
+            onClose={handleModaleClose}
+            onFilterApply={onFilterApply}
+          />
         </>
       )}
     </>

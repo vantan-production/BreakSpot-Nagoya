@@ -6,7 +6,9 @@ import {
   LoadScript,
   useJsApiLoader,
 } from "@react-google-maps/api";
-import { Shop } from "../../api/shop";
+import { Shop, type shopRequest } from "../../api/shop";
+import { matchesShop } from "../layout/match-shop";
+import { useTranslation } from "react-i18next";
 import { useRouter } from "next/navigation";
 
 const sizeStyele = {
@@ -235,24 +237,36 @@ const mapStyles = [
   },
 ];
 
-type ShopData = {
-  id: number;
-  lat: number;
-  lng: number;
-  name: string;
-};
+// 地下街や商業施設など、同じ住所の店はピンが重なって押せなくなるため、
+// 中心から約15mの円の上に並べて表示する
+function markerPosition(shop: shopRequest, shops: shopRequest[]) {
+  const position = { lat: shop.latitude, lng: shop.longitude };
+  const sameSpot = shops.filter(
+    (other) =>
+      other.latitude === shop.latitude && other.longitude === shop.longitude
+  );
+  if (sameSpot.length < 2) return position;
+
+  const angle = (2 * Math.PI * sameSpot.indexOf(shop)) / sameSpot.length;
+  return {
+    lat: position.lat + 0.000135 * Math.cos(angle),
+    lng: position.lng + 0.000165 * Math.sin(angle),
+  };
+}
 
 type GoogleMapComponentProps = {
   className?: string;
   onMapIntercepted?: () => void;
-  onFilteredShopsChange?: (shops: any[]) => void;
+  searchQuery?: string;
 };
 
 export default function GoogleMapComponent({
   className,
   onMapIntercepted,
+  searchQuery = "",
 }: GoogleMapComponentProps) {
-  const [shops, setShops] = useState<ShopData[]>([]);
+  const [shops, setShops] = useState<shopRequest[]>([]);
+  const { t } = useTranslation();
   const router = useRouter();
 
   const { isLoaded } = useJsApiLoader({
@@ -263,14 +277,7 @@ export default function GoogleMapComponent({
       try {
         const res = await Shop();
         if (res.success) {
-          setShops(
-            res.data.map((shop) => ({
-              id: shop.id,
-              lat: shop.latitude,
-              lng: shop.longitude,
-              name: shop.name,
-            }))
-          );
+          setShops(res.data);
         }
       } catch (error) {
         console.error(error);
@@ -294,14 +301,11 @@ export default function GoogleMapComponent({
           gestureHandling: "greedy",
         }}
       >
-        {shops.map((shop) => (
+        {shops.filter((shop) => matchesShop(shop, searchQuery, t)).map((shop) => (
           <Marker
             key={shop.id}
-            position={{
-              lat: shop.lat,
-              lng: shop.lng,
-            }}
-            title={shop.name}
+            position={markerPosition(shop, shops)}
+            title={t(`shops.${shop.id}.name`, { defaultValue: shop.name })}
             icon={{
               path: 0,
               fillColor: "#96514D",
