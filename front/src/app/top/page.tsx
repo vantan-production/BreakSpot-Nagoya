@@ -1,6 +1,7 @@
 "use client";
 import { Card } from "../../../components/features/card";
 import Header from "../../../components/layout/header";
+import { PhotoNote } from "../../../components/ui/photo-note";
 import TabBar from "../../../components/layout/navbar";
 import { Shop } from "../../../api/shop";
 import { FilterConditions } from "../../../components/layout/filter";
@@ -46,7 +47,6 @@ export default function ShopList() {
       const res = await Shop(params);
       if (res.success && res.data.length > 0) {
         setShops(res.data);
-        Cookies.set("selectedShops", JSON.stringify(res.data));
       } else {
         setShops([]);
       }
@@ -89,8 +89,7 @@ export default function ShopList() {
   }));
 
   return (
-    <div className="bg-beige h-screen">
-      <div className="h-[260px] bg-beige"></div>
+    <div className="bg-beige min-h-dvh pb-[calc(env(safe-area-inset-bottom)+72px)]">
       <div className="bg-beige">
         <Header
           getGenreTab={true}
@@ -98,8 +97,11 @@ export default function ShopList() {
           getSearch={true}
           getBackButton={false}
           onFilterOpen={setIsFilterOpen}
-          className="max-h-[248px]"
         />
+        <div className="h-2" />
+        {translatedShops.some((shop) => shop.image_urls.length > 0) && (
+          <PhotoNote />
+        )}
         {translatedShops.length > 0 ? (
           translatedShops.slice(0, 20).map((item) => (
             <div className="py-1" key={item.id}>
@@ -112,12 +114,9 @@ export default function ShopList() {
           </div>
         )}
         {!isFilterOpen && (
-          <div className="fixed bottom-3">
-            <TabBar />
-          </div>
+          <TabBar />
         )}
       </div>
-      <div className="h-[80px] bg-beige"></div>
     </div>
   );
 }

@@ -30,18 +30,28 @@ function Header({
   onFilterApply,
 }: HeaderProps) {
   return (
-    <div className="fixed top-0 left-0 right-0 z-50">
-      <div
-        className={`w-full h-fit max-h-[248px] items-start justify-center bg-green py-2 rounded-b-[18px] box-shadow z-10 ${className}`}
-      >
-        <div className="w-full h-fit flex flex-col gap-2 items-end">
-          <div className="w-full h-full flex items-center justify-center">
-            <img
-              src="/break-spot-nagoya.png"
-              alt="break-spot-nagoya"
-              className="w-15 h-15"
-            />
+    <header
+      className={`sticky top-0 z-50 w-full bg-green px-2 pb-2 rounded-b-[18px] box-shadow pt-[calc(env(safe-area-inset-top)+6px)] ${
+        className ?? ""
+      }`}
+    >
+      {/* 左右の端に分けて配置。戻るボタンがある画面では、ロゴを右に置く */}
+      <div className="flex h-11 items-center justify-between">
+        {getBackButton && <BackButton />}
+        <img
+          src="/break-spot-nagoya.png"
+          alt="BreakSpot Nagoya"
+          className="h-9 w-9"
+        />
+        {getLanguage && (
+          // 高さを固定し、開いた一覧は下の検索欄に重ねて表示する
+          <div className="relative z-10 h-10">
+            <Language />
           </div>
+        )}
+      </div>
+      {(getSearch || getGenreTab) && (
+        <div className="mt-2 flex flex-col gap-2">
           {getSearch && (
             <Search
               onFilteredShopsChange={onFilteredShopsChange}
@@ -55,11 +65,9 @@ function Header({
               onFilterApply={onFilterApply}
             />
           )}
-          {getLanguage && <Language />}
         </div>
-      </div>
-      <div className="py-2">{getBackButton && <BackButton />}</div>
-    </div>
+      )}
+    </header>
   );
 }
 

@@ -1,89 +1,58 @@
 "use client";
 import { Card } from "../../../components/features/card";
 import Header from "../../../components/layout/header";
+import { PhotoNote } from "../../../components/ui/photo-note";
 import TabBar from "../../../components/layout/navbar";
-import { Shop } from "../../../api/shop";
+import { useBookmarks } from "../../../components/ui/use-bookmarks";
+import { Shop, type shopRequest } from "../../../api/shop";
 import { useState, useEffect } from "react";
-import { useTranslation } from "react-i18next";
-import { type shopRequest } from "../../../api/shop";
-import Cookies from "js-cookie";
 
 export default function Bookmark() {
-  const { t } = useTranslation();
+  const bookmarks = useBookmarks();
   const [shops, setShops] = useState<shopRequest[]>([]);
+  const [status, setStatus] = useState<"loading" | "ready" | "error">(
+    "loading"
+  );
 
-  const fetchShops = async () => {
-      try {
-        const res = await Shop();
-        if (res.success && res.data.length > 0) {
-          setShops(res.data);
-        } else {
-          setShops([]);
-        }
-      } catch (error) {
-        console.error(error);
-        setShops([]);
-      }
+  useEffect(() => {
+    const fetchShops = async () => {
+      const res = await Shop();
+      setShops(res.success ? res.data : []);
+      setStatus(res.success ? "ready" : "error");
     };
-  
+    fetchShops();
+  }, []);
 
-  const loadShops = () => {
-    const raw = Cookies.get("selectedShops");
-    if (!raw) {
-      setShops([]);
-      return;
-    }
+  // 新しく登録した店を上に並べる
+  const bookmarkedShops = [...bookmarks]
+    .reverse()
+    .map((id) => shops.find((shop) => shop.id === id))
+    .filter((shop): shop is shopRequest => shop !== undefined);
 
-    try {
-      const parsed: shopRequest[] = JSON.parse(raw);
-      const normalized = parsed.map((shop) => ({
-        ...shop,
-        image_urls: shop.image_urls ?? (shop.image_urls ? [shop.image_urls] : []),
-      }));
-      setShops(normalized);
-    } catch (err) {
-      console.error("failed to parse selectedShops", err);
-      setShops([]);
-    }
-  };
-
-
-
-  const translatedShops = shops.map((shop) => ({
-    ...shop,
-    name: t(`shops.${shop.id}.name`, { defaultValue: shop.name }),
-    description: t(`shops.${shop.id}.description`, {
-      defaultValue: shop.description,
-    }),
-    address: t(`shops.${shop.id}.address`, { defaultValue: shop.address }),
-  }));
-  const removeShop = (id: number) => {
-    setShops((prev) => {
-      const next = prev.filter((shop) => shop.id !== id);
-      Cookies.set("selectedShops", JSON.stringify(next));
-      return next;
-    });
-  };
+  let message = "ブックマークした店舗はありません。";
+  if (status === "loading") message = "読み込み中…";
+  if (status === "error") message = "店舗を読み込めませんでした。";
 
   return (
-    <div className="bg-beige h-screen">
-      <div className="h-36"></div>
+    <div className="bg-beige min-h-dvh pb-[calc(env(safe-area-inset-bottom)+72px)]">
       <Header
         getGenreTab={false}
         getLanguage={false}
-        getSearch={true}
+        getSearch={false}
         getBackButton={false}
       />
-      {shops.length > 0 ? (
-        shops.map((shop) => (
+      <div className="h-2" />
+      {bookmarkedShops.some((shop) => shop.image_urls.length > 0) && (
+        <PhotoNote />
+      )}
+      {bookmarkedShops.length > 0 ? (
+        bookmarkedShops.map((shop) => (
           <div key={shop.id} className="py-1">
             <Card shop={shop} />
           </div>
         ))
       ) : (
-        <p className="text-center text-black py-4 p">
-          ブックマークした店舗はありません。
-        </p>
+        <p className="text-center text-black py-4 p">{message}</p>
       )}
       <TabBar />
     </div>

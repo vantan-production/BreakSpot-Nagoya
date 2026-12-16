@@ -4,6 +4,7 @@ import Image from "next/image";
 import { Suspense, useEffect, useState } from "react";
 import Header from "../../../components/layout/header";
 import Bookmark from "../../../components/ui/bookmark";
+import { PhotoNote } from "../../../components/ui/photo-note";
 import Navbar from "../../../components/layout/navbar";
 import { Shop } from "../../../api/shop";
 import { travelMap } from "../../../api/lib/travelMap";
@@ -111,15 +112,19 @@ function ShopInfoContent() {
     : null;
 
   return (
-    <div className="bg-beige h-full">
-      <div className="h-36"></div>
+    <div className="bg-beige min-h-dvh pb-[calc(env(safe-area-inset-bottom)+56px)]">
       <Header
         getGenreTab={false}
         getLanguage={false}
         getSearch={false}
         getBackButton={true}
       />
-      {shopInfo && <ShopDetailHead shop={shopInfo} />}
+      {translatedShopInfo && (
+        <div className="pt-3">
+          <ShopDetailHead shop={translatedShopInfo} />
+          {translatedShopInfo.image_urls.length > 0 && <PhotoNote />}
+        </div>
+      )}
       {shopInfo && shopInfo.image_urls.length > 0 && isModalOpen && (
         <div className="fixed inset-0 bg-white/70 flex items-center justify-center z-50">
           {selectedImageIndex > 0 && (
@@ -199,29 +204,27 @@ function ShopInfoContent() {
               />
             ))
           ) : (
-            <div className="w-[110px] h-[110px]">
-              <p className="text-black p">画像がありません</p>
-            </div>
+            null
           )}
         </div>
       </div>
       <Omiyage />
-      <div className="flex flex-col justify-center items-center my-2">
-        <div className="bg-green h-fit w-[377px] radius-3">
+      <div className="flex flex-col justify-center my-2 mx-3">
+        <div className="bg-green h-fit w-full radius-3">
           <div className="flex justify-end">
             <div className="p-2">
               <Bookmark shopId={shopInfo?.id}></Bookmark>
             </div>
           </div>
-          <div className="grid grid-cols-[4fr_6fr]  text-black pl-4 pb-3">
-            <p className="font-bold h3">explanation</p>
-            <p className="p">{shopInfo?.description}</p>
+          <div className="grid grid-cols-[4fr_6fr] gap-x-3 text-black px-4 pb-3">
+            <p className="font-bold h4">explanation</p>
+            <p className="p min-w-0 break-words">{translatedShopInfo?.description}</p>
           </div>
 
-          <div className="bg-black h-[0.3px] w-[360px] mx-auto"></div>
+          <div className="bg-black h-[0.3px] mx-2"></div>
 
-          <div className="grid grid-cols-[4fr_6fr] text-black pl-4 pt-3 pb-3">
-            <p className="font-bold text-xl">From Nagoya Station</p>
+          <div className="grid grid-cols-[4fr_6fr] gap-x-3 text-black px-4 pt-3 pb-3">
+            <p className="font-bold h4">From Nagoya Station</p>
             <div className="p">
               {travelTime && (
                 <>
@@ -231,39 +234,38 @@ function ShopInfoContent() {
             </div>
           </div>
 
-          <div className="bg-black h-[0.3px] w-[360px] mx-auto"></div>
+          <div className="bg-black h-[0.3px] mx-2"></div>
 
-          <div className="grid grid-cols-[4fr_6fr]   text-black pl-4 pt-3 pb-3">
-            <p className="font-bold h3">Address</p>
-            <p className="p">{shopInfo?.address}</p>
+          <div className="grid grid-cols-[4fr_6fr] gap-x-3 text-black px-4 pt-3 pb-3">
+            <p className="font-bold h4">Address</p>
+            <p className="p min-w-0 break-words">{translatedShopInfo?.address}</p>
           </div>
 
-          <div className=" bg-black h-[0.3px] w-[360px] mx-auto"></div>
+          <div className=" bg-black h-[0.3px] mx-2"></div>
 
-          <div className="grid grid-cols-[4fr_6fr]   text-black pl-4 pt-3 pb-3">
-            <p className="font-bold h3">Business hours</p>
-            <p className="p">
-              {shopInfo?.opens_at} ～ {shopInfo?.closes_at}
+          <div className="grid grid-cols-[4fr_6fr] gap-x-3 text-black px-4 pt-3 pb-3">
+            <p className="font-bold h4">Business hours</p>
+            <p className="p min-w-0 break-words">
+              {shopInfo?.opens_at?.slice(0, 5)} ～ {shopInfo?.closes_at?.slice(0, 5)}
             </p>
           </div>
 
-          <div className="bg-black h-[0.3px] w-[360px] mx-auto"></div>
+          <div className="bg-black h-[0.3px] mx-2"></div>
 
-          <div className="grid grid-cols-[4fr_6fr]  text-black pl-4 pt-3 pb-3">
-            <p className="font-bold h3">budget</p>
-            <p className="p">{`¥${shopInfo?.min_budget}~`}</p>
+          <div className="grid grid-cols-[4fr_6fr] gap-x-3 text-black px-4 pt-3 pb-3">
+            <p className="font-bold h4">budget</p>
+            <p className="p min-w-0 break-words">{`¥${shopInfo?.min_budget}~`}</p>
           </div>
 
-          <div className="bg-black h-[0.3px] w-[360px] mx-auto"></div>
+          <div className="bg-black h-[0.3px] mx-2"></div>
 
-          <div className="grid grid-cols-[4fr_6fr]   text-black pl-4 pt-3 pb-2">
-            <p className="font-bold h3">Tell</p>
-            <p className="p">{shopInfo?.phone_number}</p>
+          <div className="grid grid-cols-[4fr_6fr] gap-x-3 text-black px-4 pt-3 pb-2">
+            <p className="font-bold h4">Tell</p>
+            <p className="p min-w-0 break-words">{shopInfo?.phone_number}</p>
           </div>
         </div>
       </div>
       <Go />
-      <div className="h-20"></div>
       <Navbar />
     </div>
   );

@@ -50,7 +50,7 @@ function GenreTab({
 
   const genre = genreList.map((item, index) => (
     <div
-      className="w-fit px-2 h-11 radius-1 box-shadow flex items-center justify-center flex-shrink-0 cursor-pointer transition-colors"
+      className="w-fit px-3 h-11 radius-1 box-shadow flex items-center justify-center flex-shrink-0 cursor-pointer transition-colors"
       style={{
         backgroundColor: selectedIndex === index ? "#050505" : "#ffffff",
         color: selectedIndex === index ? "#ffffff" : "#050505",
@@ -64,8 +64,12 @@ function GenreTab({
 
   return (
     <>
-      <div className="w-[382px] h-13 mx-auto bg-beige radius-2 box-shadow flex items-center gap-2 px-2.5 left-1">
-        <button onClick={handleModaleOpen}>
+      <div className="w-full h-13 bg-beige radius-2 box-shadow flex items-center gap-2 px-2.5 left-1">
+        <button
+          onClick={handleModaleOpen}
+          aria-label="絞り込み"
+          className="flex h-11 w-9 shrink-0 items-center justify-center"
+        >
           <svg
             className="w-8 h-8"
             xmlns="http://www.w3.org/2000/svg"
@@ -84,7 +88,7 @@ function GenreTab({
           </svg>
         </button>
         <div className="w-[0.7px] h-8 bg-black flex-shrink-0"></div>
-        <div className="flex gap-2 overflow-x-auto flex-2 min-w-0">{genre}</div>
+        <div className="no-scrollbar flex h-13 flex-1 min-w-0 items-center gap-2 overflow-x-auto px-px">{genre}</div>
       </div>
       {modaleOpen && (
         <>

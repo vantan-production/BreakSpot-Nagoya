@@ -8,18 +8,19 @@ export default function Map() {
   const [isMapIntercepted, setIsMapIntercepted] = useState(false);
 
   return (
-    <div className="bg-beige w-full h-screen">
+    <div className="bg-beige w-full h-dvh flex flex-col pb-[calc(env(safe-area-inset-bottom)+56px)]">
       <Header
         getGenreTab={false}
         getLanguage={true}
         getSearch={true}
         getBackButton={false}
-        className="h-[188px]"
       />
-      <GoogleMapComponent
-        className="w-[393px] h-full"
-        onMapIntercepted={() => setIsMapIntercepted(true)}
-      />
+      <div className="-mt-4 min-h-0 flex-1">
+        <GoogleMapComponent
+          className="h-full w-full"
+          onMapIntercepted={() => setIsMapIntercepted(true)}
+        />
+      </div>
       <Navbar />
     </div>
   );

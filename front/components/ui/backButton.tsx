@@ -5,9 +5,11 @@ import { useRouter } from "next/navigation";
 export function BackButton() {
   const router = useRouter();
   return (
-    <div className="w-full flex justify-left">
+    <div className="flex">
       <div
-        className="w-14 h-10 px-4 py-1.5 rounded-2 bg-green border-2 border-white"
+        className="w-12 h-11 flex items-center justify-center cursor-pointer rounded-2 bg-green border-2 border-white"
+        role="button"
+        aria-label="戻る"
         onClick={() => router.back()}
       >
         <svg

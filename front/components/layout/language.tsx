@@ -66,10 +66,10 @@ function Language() {
   }, []);
 
   return (
-    <div className="w-[123px] h-fit radius-3 box-shadow bg-beige mx-1">
+    <div className="w-fit h-fit radius-3 box-shadow bg-beige">
       {index === true ? (
         <div
-          className="w-full h-10 flex items-center gap-1 px-1"
+          className="h-10 flex items-center gap-1 px-2 cursor-pointer"
           onClick={() => setIndex(false)}
         >
           <svg
@@ -86,7 +86,7 @@ function Language() {
               fill="#050505"
             />
           </svg>
-          <p className="p">Language</p>
+          <p className="text-sm">Language</p>
           <svg
             xmlns="http://www.w3.org/2000/svg"
             width="15"
@@ -103,9 +103,9 @@ function Language() {
           </svg>
         </div>
       ) : (
-        <div className="w-full h-fit flex flex-col gap-2">
+        <div className="w-36 h-fit flex flex-col px-2 py-1">
           <div
-            className="flex items-center gap-2 h-8"
+            className="flex items-center gap-2 h-11 cursor-pointer"
             onClick={() => handleClick(0)}
           >
             <img src="/country/japan.png" alt="japan" className="w-6 h-6" />
@@ -113,7 +113,7 @@ function Language() {
             {count === 0 ? checkMark : null}
           </div>
           <div
-            className="flex items-center gap-2 h-8"
+            className="flex items-center gap-2 h-11 cursor-pointer"
             onClick={() => handleClick(1)}
           >
             <img src="/country/usa.png" alt="english" className="w-6 h-6" />
@@ -121,7 +121,7 @@ function Language() {
             {count === 1 ? checkMark : null}
           </div>
           <div
-            className="flex items-center gap-2 h-8"
+            className="flex items-center gap-2 h-11 cursor-pointer"
             onClick={() => handleClick(2)}
           >
             <img
@@ -133,10 +133,10 @@ function Language() {
             {count === 2 ? checkMark : null}
           </div>
           <div
-            className="flex items-center gap-2 h-8"
+            className="flex items-center gap-2 h-11 cursor-pointer"
             onClick={() => handleClick(3)}
           >
-            <img src="/country/china.png" alt="chinese" className="w-6 h-6" />
+            <img src="/country/China.png" alt="chinese" className="w-6 h-6" />
             <div>{language[3]}</div>
             {count === 3 ? checkMark : null}
           </div>

@@ -1,4 +1,4 @@
-import Image from "next/image";
+import ShopImage from "../ui/shop-image";
 import { type shopRequest, Shop } from "../../api/shop";
 import { useEffect, useState } from "react";
 
@@ -32,43 +32,37 @@ export function Omiyage() {
   }
 
   return (
-    <button className="flex gap-x-2 w-full overflow-x-auto overflow-y-hidden">
+    <div className="no-scrollbar flex snap-x snap-mandatory scroll-px-3 gap-x-2 w-full overflow-x-auto px-3">
       {omiyageShops.map((shop) => (
         <div
           key={shop.id}
-          className={`w-[350px] ml-2 h-[140px] bg-green radius-3 p-2 ${
+          className={`w-[86%] shrink-0 snap-start bg-green radius-3 p-2 cursor-pointer ${
             selectedShopId === shop.id ? "border-[1.5px] border-black" : ""
           }`}
           onClick={() => handleClick(shop.id)}
         >
-          <div className="flex justify-between">
-            <div>
-              <h2 className="h2 w-[220px] my-2">{shop.name}</h2>
-              <div className="flex gap-x-2 w-[220px] overflow-x-auto ">
-                <p className="w-fit px-2 py-1 rounded-1 bg-beige small">
+          <div className="flex gap-x-3">
+            <div className="min-w-0 flex-1">
+              <h2 className="h4 my-1 line-clamp-1">{shop.name}</h2>
+              <div className="flex gap-x-1.5">
+                <p className="w-fit whitespace-nowrap px-2 py-1 rounded-1 bg-beige small">
                   タグ1
                 </p>
-                <p className="w-fit px-2 py-1 rounded-1 bg-beige small">
+                <p className="w-fit whitespace-nowrap px-2 py-1 rounded-1 bg-beige small">
                   タグ2
                 </p>
-                <p className="w-fit px-2 py-1 rounded-1 bg-beige small">
+                <p className="w-fit whitespace-nowrap px-2 py-1 rounded-1 bg-beige small">
                   タグ3
                 </p>
               </div>
-              <p className="p w-[220px] my-2">{shop.description}</p>
+              <p className="text-sm my-2 line-clamp-2">{shop.description}</p>
             </div>
-            <div className="w-[114px] h-[124px]">
-              <Image
-                src={shop.image_urls[0]}
-                alt={shop.name}
-                className="w-full h-full object-cover radius-3"
-                width={110}
-                height={110}
-              />
+            <div className="relative w-24 min-h-28 shrink-0 overflow-hidden radius-3">
+              <ShopImage src={shop.image_urls[0]} alt={shop.name} />
             </div>
           </div>
         </div>
       ))}
-    </button>
+    </div>
   );
 }

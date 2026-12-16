@@ -94,11 +94,11 @@ function Filter({ onClose, onFilterApply }: FilterProps) {
     }
   }, [selectedTime, defaultValues]);
   return (
-    <div className="fixed bottom-0 left-0 bg-beige w-full h-[500px] rounded-t-[50px] z-90">
+    <div className="app-bottom bg-beige max-h-[88dvh] overflow-y-auto rounded-t-[32px] px-6 z-90">
       <div className="flex justify-center items-center">
         <div className="bg-black w-[138px] h-[3px] mt-[8.5px]"></div>
       </div>
-      <div className="text-black mt-11 ml-11 text-xl">Staying time</div>
+      <div className="text-black mt-6 text-xl">Staying time</div>
       {[
         [
           { label: "30 min", value: "30 min" },
@@ -111,11 +111,11 @@ function Filter({ onClose, onFilterApply }: FilterProps) {
           { label: "3h", value: "3h" },
         ],
       ].map((row, rowIdx) => (
-        <div key={rowIdx} className="flex gap-2 text-black mt-2 ml-11">
+        <div key={rowIdx} className="grid grid-cols-3 gap-2 text-black mt-2">
           {row.map((option) => (
             <div
               key={option.value}
-              className={`text-base bg-white w-fit h-fit py-2 px-2 rounded-xl min-w-15 flex items-center justify-center drop-shadow-1${
+              className={`text-base bg-white h-11 px-1 rounded-xl cursor-pointer flex items-center justify-center drop-shadow-1${
                 option.className ? " " + option.className : ""
               }`}
               onClick={() => setSelectedTime(option.value)}
@@ -126,9 +126,9 @@ function Filter({ onClose, onFilterApply }: FilterProps) {
           ))}
         </div>
       ))}
-      <div className="text-black mt-12 ml-11 text-xl">Staying date</div>
-      <div className="flex gap-4 w-[329px] mx-auto">
-        <div className="w-28">
+      <div className="text-black mt-6 text-xl">Staying date</div>
+      <div className="grid grid-cols-[1.3fr_1fr_1fr] gap-3 mt-2">
+        <div className="min-w-0">
           <Select
             options={years}
             value={years.find((y) => y.value === year) || null}
@@ -143,7 +143,7 @@ function Filter({ onClose, onFilterApply }: FilterProps) {
           />
         </div>
 
-        <div className="w-20">
+        <div className="min-w-0">
           <Select
             options={months}
             value={months.find((m) => m.value === month) || null}
@@ -158,7 +158,7 @@ function Filter({ onClose, onFilterApply }: FilterProps) {
           />
         </div>
 
-        <div className="w-20">
+        <div className="min-w-0">
           <Select
             options={days}
             value={days.find((d) => d.value === day) || null}
@@ -173,12 +173,12 @@ function Filter({ onClose, onFilterApply }: FilterProps) {
           />
         </div>
       </div>
-      <div className="text-black mt-12 ml-11 text-xl">Budget</div>
-      <div className="flex items-center justify-between w-[329px] mx-auto">
+      <div className="text-black mt-6 text-xl">Budget</div>
+      <div className="flex items-center justify-between w-full">
         <div className="w-fit">{minBudget.toLocaleString("ja-JP")}</div>
         <div className="w-fit">{maxBudget.toLocaleString("ja-JP")}</div>
       </div>
-      <div className="flex items-center justify-center">
+      <div className="px-2.5">
         <Slider
           className="rc-slider"
           range
@@ -198,7 +198,7 @@ function Filter({ onClose, onFilterApply }: FilterProps) {
           onChange={(value) => setDefaultValues(value as number[])}
         />
       </div>
-      <div className="flex items-center justify-start w-[329px] gap-2 mx-auto">
+      <div className="flex items-center justify-start w-full gap-2 mt-1">
         <p>¥</p>
         <div className="w-[65px] p-2 text-center bg-white radius-3 box-shadow-1">
           {defaultValues[0].toLocaleString("ja-JP")}
@@ -208,7 +208,7 @@ function Filter({ onClose, onFilterApply }: FilterProps) {
           {defaultValues[1].toLocaleString("ja-JP")}
         </div>
       </div>
-      <div className="flex items-center justify-end w-[329px] mx-auto">
+      <div className="flex items-center justify-end w-full mt-4 pb-5">
         <button
           onClick={() => {
             if (decision) {
@@ -245,7 +245,7 @@ function Filter({ onClose, onFilterApply }: FilterProps) {
               null;
             }
           }}
-          className={` w-20 h-fit px-2 py-1 radius-3 ${
+          className={` w-full h-12 radius-3 text-base ${
             decision
               ? "bg-green text-white"
               : "bg-white border-1 border-black text-black"

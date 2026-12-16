@@ -10,8 +10,8 @@ import { Shop } from "../../api/shop";
 import { useRouter } from "next/navigation";
 
 const sizeStyele = {
-  width: "100vw",
-  height: "100vh",
+  width: "100%",
+  height: "100%",
 };
 
 const center = {
@@ -289,6 +289,9 @@ export default function GoogleMapComponent({
         options={{
           styles: mapStyles,
           streetViewControl: false,
+          mapTypeControl: false,
+          fullscreenControl: false,
+          gestureHandling: "greedy",
         }}
       >
         {shops.map((shop) => (

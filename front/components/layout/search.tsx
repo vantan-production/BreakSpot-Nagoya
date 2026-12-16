@@ -128,7 +128,7 @@ function Search({
   }, [inputPH, search]);
 
   return (
-    <div className="w-[382px] mx-auto h-14 bg-beige radius-2 p-2 box-shadow">
+    <div className="w-full h-14 bg-beige radius-2 p-2 box-shadow">
       {search ? (
         <div className="w-full h-full flex">
           <input
@@ -136,9 +136,9 @@ function Search({
             placeholder=" search coffee shop..."
             onClick={() => setSearch(false)}
             ref={inputRef}
-            className="w-[297px] h-full bg-white radius-1 text-black/60 pl-1 text-start outline-none !important auto-line: none !important drop-shadow-1"
+            className="w-full min-w-0 flex-1 h-full bg-white radius-1 text-base text-black/60 pl-2 text-start outline-none !important auto-line: none !important drop-shadow-1"
           />
-          <div className="w-21 h-full flex items-center justify-center">
+          <div className="w-12 shrink-0 h-full flex items-center justify-center">
             <div className="w-8 h-8">
               <svg
                 xmlns="http://www.w3.org/2000/svg"
@@ -166,8 +166,8 @@ function Search({
           </div>
         </div>
       ) : (
-        <div className="w-full h-full flex justify-between">
-          <div className="relative w-[297px] h-full">
+        <div className="w-full h-full flex gap-2">
+          <div className="relative min-w-0 flex-1 h-full">
             <input
               type="text"
               placeholder=" search coffee shop..."
@@ -175,7 +175,7 @@ function Search({
               onChange={(e) => setInputPH(e.target.value)}
               onKeyPress={handleKeyPress}
               ref={inputRef}
-              className="w-[297px] h-full bg-white radius-1 text-black/60 pl-1 text-start outline-none !important auto-line: none !important drop-shadow-1"
+              className="w-full min-w-0 flex-1 h-full bg-white radius-1 text-base text-black/60 pl-2 text-start outline-none !important auto-line: none !important drop-shadow-1"
             />
             {inputPH && (
               <button
@@ -186,7 +186,7 @@ function Search({
               </button>
             )}
           </div>
-          <div className="w-12 h-full flex items-center justify-center border-green border-1 radius-2">
+          <div className="w-12 shrink-0 h-full flex items-center justify-center border-green border-1 radius-2">
             <button className="w-8 h-8" onClick={handleSearch} type="button">
               <svg
                 xmlns="http://www.w3.org/2000/svg"

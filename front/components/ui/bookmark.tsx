@@ -1,106 +1,39 @@
 "use client";
-import { useState, useEffect } from "react";
+import { useState } from "react";
 import type { MouseEvent } from "react";
-import { useRouter } from "next/navigation";
-import Cookies from "js-cookie";
-import { ShopDetail, type shopRequest } from "../../api/shop";
+import { createPortal } from "react-dom";
+import { showToast } from "./toast";
+import { addBookmark, removeBookmark, useBookmarks } from "./use-bookmarks";
 
 type bookmarkProps = {
-  shopId: number;
-  onLoginRequired?: () => void;
+  shopId?: number;
 };
 
-function readSelectedShops(): shopRequest[] {
-  const raw = Cookies.get("selectedShops");
-  if (!raw) {
-    return [];
-  }
-
-  try {
-    return JSON.parse(raw);
-  } catch (error) {
-    console.error("ブックマークの読み込みに失敗しました。", error);
-    return [];
-  }
-}
-
-function writeSelectedShops(shops: shopRequest[]) {
-  if (shops.length === 0) {
-    Cookies.remove("selectedShops");
-    return;
-  }
-  Cookies.set("selectedShops", JSON.stringify(shops));
-}
-
-export function Bookmark({ shopId, onLoginRequired }: bookmarkProps) {
-  const router = useRouter();
-  const [isSubmitting, setIsSubmitting] = useState(false);
-  const [isBookmarked, setIsBookmarked] = useState(false);
+export function Bookmark({ shopId }: bookmarkProps) {
+  const bookmarks = useBookmarks();
   const [modal, setModal] = useState(false);
+  const isBookmarked = shopId !== undefined && bookmarks.includes(shopId);
 
-  const syncBookmarkState = (shops: shopRequest[]) => {
-    setIsBookmarked(shops.some((shop) => shop.id === shopId));
-  };
-
-  useEffect(() => {
-    syncBookmarkState(readSelectedShops());
-  }, [shopId]);
-
-  const addBookmark = async () => {
-    const res = await ShopDetail(shopId);
-    if (!res.success || !res.data) {
-      throw new Error(res.message ?? "ブックマークの追加に失敗しました。");
-    }
-
-    const current = res.data;
-    const list = readSelectedShops();
-    const withoutCurrent = list.filter((shop) => shop.id !== current.id);
-    const next = [...withoutCurrent, current];
-
-    writeSelectedShops(next);
-    syncBookmarkState(next);
-  };
-
-  const removeBookmark = () => {
-    const list = readSelectedShops();
-    const next = list.filter((shop) => shop.id !== shopId);
-    writeSelectedShops(next);
-    syncBookmarkState(next);
-  };
-
-  const handleClick = async (e: MouseEvent<HTMLButtonElement>) => {
+  const handleClick = (e: MouseEvent<HTMLButtonElement>) => {
+    // カード全体のクリック（詳細画面への移動）を動かさない
     e.stopPropagation();
-
-    if (isSubmitting) return;
+    if (shopId === undefined) return;
 
     if (isBookmarked) {
       setModal(true);
-      return;
-    }
-
-    addBookmark();
-
-    try {
-      setIsSubmitting(true);
-      if (isBookmarked) {
-        removeBookmark();
-        setModal(true);
-      } else {
-        await addBookmark();
-      }
-    } catch (error) {
-      console.error("ブックマークの追加/削除に失敗しました。", error);
-    } finally {
-      setIsSubmitting(false);
+    } else {
+      addBookmark(shopId);
+      showToast("ブックマークに追加しました");
     }
   };
 
   return (
     <>
       <button
-        className="flex justify-center items-center w-9 h-9 bg-beige rounded-1 disabled:opacity-60"
+        className="flex shrink-0 justify-center items-center w-11 h-11 bg-beige rounded-1 disabled:opacity-60"
         onClick={handleClick}
-        disabled={isSubmitting}
+        disabled={shopId === undefined}
+        aria-label="ブックマーク"
         aria-pressed={isBookmarked}
       >
         {isBookmarked ? (
@@ -141,39 +74,51 @@ export function Bookmark({ shopId, onLoginRequired }: bookmarkProps) {
           </svg>
         )}
       </button>
-      {modal && (
-        <div
-          className="py-5 w-[300px] h-[150px] bg-white border-[0.5px] border-black rounded-2 top-1/2 left-1/2 -translate-x-1/2 -translate-y-1/2 z-50 fixed"
-          onClick={(e) => {
-            e.stopPropagation();
-          }}
-        >
-          <h2 className="text-black text-center h4">
-            ブックマークを削除しますか？
-          </h2>
-          <div className="flex justify-center gap-3 items-center mx-auto h-[100px]">
-            <button
+      {modal &&
+        createPortal(
+          <div
+            className="fixed inset-0 z-100 bg-black/40"
+            onClick={(e) => {
+              e.stopPropagation();
+              setModal(false);
+            }}
+          >
+            <div
+              role="dialog"
+              aria-modal="true"
+              className="py-5 w-[calc(100%-32px)] max-w-[320px] bg-white border-[0.5px] border-black rounded-2 top-1/2 left-1/2 -translate-x-1/2 -translate-y-1/2 z-50 fixed"
               onClick={(e) => {
                 e.stopPropagation();
-                removeBookmark();
-                setModal(false);
               }}
-              className="bg-green text-white p-2 rounded-2 p h-10 w-[100px]"
             >
-              削除
-            </button>
-            <button
-              onClick={(e) => {
-                e.stopPropagation();
-                setModal(false);
-              }}
-              className="bg-black text-white border-2 p border-black p-2 rounded-2"
-            >
-              キャンセル
-            </button>
-          </div>
-        </div>
-      )}
+              <h2 className="text-black text-center h4">
+                ブックマークを削除しますか？
+              </h2>
+              <div className="flex justify-center gap-3 items-center mx-auto mt-4">
+                <button
+                  onClick={(e) => {
+                    e.stopPropagation();
+                    if (shopId !== undefined) removeBookmark(shopId);
+                    setModal(false);
+                  }}
+                  className="bg-green text-white p-2 rounded-2 p h-10 w-[100px]"
+                >
+                  削除
+                </button>
+                <button
+                  onClick={(e) => {
+                    e.stopPropagation();
+                    setModal(false);
+                  }}
+                  className="bg-black text-white h-10 px-3 p rounded-2"
+                >
+                  キャンセル
+                </button>
+              </div>
+            </div>
+          </div>,
+          document.body,
+        )}
     </>
   );
 }
