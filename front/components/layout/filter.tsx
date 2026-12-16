@@ -2,7 +2,8 @@
 
 import Slider from "rc-slider";
 import "rc-slider/assets/index.css";
-import { useEffect, useState } from "react";
+import { useState } from "react";
+import { useTranslation } from "react-i18next";
 import Select from "react-select";
 
 export type FilterConditions = {
@@ -10,7 +11,22 @@ export type FilterConditions = {
   max_budget?: number;
   day_of_week?: number;
   staying_time?: number;
+  from_time?: string;
 };
+
+// 絞り込み画面で選んだ内容
+export type FilterForm = {
+  time: string | null;
+  year: number | null;
+  month: number | null;
+  day: number | null;
+  budget: number[];
+};
+
+export type ApplyFilter = (
+  conditions: FilterConditions,
+  params: URLSearchParams
+) => void;
 
 export const buildFilterParams = (
   conditions: FilterConditions,
@@ -30,6 +46,9 @@ export const buildFilterParams = (
   if (conditions.staying_time !== undefined) {
     params.append("staying_time", conditions.staying_time.toString());
   }
+  if (conditions.from_time !== undefined) {
+    params.append("from_time", conditions.from_time);
+  }
   if (genre) {
     params.append("genre", genre);
   }
@@ -37,20 +56,42 @@ export const buildFilterParams = (
   return params;
 };
 
-type FilterProps = {
-  onClose?: () => void;
-  onFilterApply?: (
-    conditions: FilterConditions,
-    params: URLSearchParams
-  ) => void;
+const DATE_LOCALES: Record<string, string> = {
+  en: "en",
+  ja: "ja",
+  kr: "ko",
+  cn: "zh-CN",
 };
 
-function Filter({ onClose, onFilterApply }: FilterProps) {
-  const [defaultValues, setDefaultValues] = useState([0, 20000]);
+type FilterProps = {
+  initialForm: FilterForm | null;
+  onFormChange: (form: FilterForm | null) => void;
+  onClose?: () => void;
+  onFilterApply?: ApplyFilter;
+};
+
+function Filter({
+  initialForm,
+  onFormChange,
+  onClose,
+  onFilterApply,
+}: FilterProps) {
+  const { t, i18n } = useTranslation();
+  // 年月日を、表示中の言語の書き方にする（例: 12月 / Dec / 12월）
+  const dateLabel = (options: Intl.DateTimeFormatOptions, date: Date) =>
+    new Intl.DateTimeFormat(DATE_LOCALES[i18n.language] ?? "en", options).format(
+      date
+    );
+  const today = new Date();
+  const [defaultValues, setDefaultValues] = useState(
+    initialForm?.budget ?? [0, 20000]
+  );
   const minBudget = 0;
   const maxBudget = 20000;
 
-  const [selectedTime, setSelectedTime] = useState<string | null>(null);
+  const [selectedTime, setSelectedTime] = useState<string | null>(
+    initialForm?.time ?? null
+  );
 
   const getButtonStyle = (value: string) => ({
     backgroundColor:
@@ -58,47 +99,82 @@ function Filter({ onClose, onFilterApply }: FilterProps) {
     color: selectedTime === value ? "var(--color-white)" : "var(--color-black)",
   });
 
-  const [year, setYear] = useState<number | null>(null);
-  const [month, setMonth] = useState<number | null>(null);
-  const [day, setDay] = useState<number | null>(null);
-
-  useEffect(() => {
-    const today = new Date();
-    setYear(today.getFullYear());
-    setMonth(today.getMonth() + 1);
-    setDay(today.getDate());
-  }, []);
+  const [year, setYear] = useState<number | null>(
+    initialForm?.year ?? today.getFullYear()
+  );
+  const [month, setMonth] = useState<number | null>(
+    initialForm?.month ?? today.getMonth() + 1
+  );
+  const [day, setDay] = useState<number | null>(
+    initialForm?.day ?? today.getDate()
+  );
 
   const START_YEAR = 1980;
   const END_YEAR = new Date().getFullYear() + 10;
   const years = Array.from({ length: END_YEAR - START_YEAR + 1 }, (_, i) => {
     const y = START_YEAR + i;
-    return { value: y, label: `${y}年` };
+    return { value: y, label: dateLabel({ year: "numeric" }, new Date(y, 0, 1)) };
   });
 
   const months = Array.from({ length: 12 }, (_, i) => ({
     value: i + 1,
-    label: `${i + 1}月`,
+    label: dateLabel({ month: "short" }, new Date(2000, i, 1)),
   }));
 
-  const days = Array.from({ length: 31 }, (_, i) => ({
+  // 2月31日のような、ない日付を選べないようにする
+  const daysInMonth = (y: number | null, m: number | null) =>
+    y && m ? new Date(y, m, 0).getDate() : 31;
+  const days = Array.from({ length: daysInMonth(year, month) }, (_, i) => ({
     value: i + 1,
-    label: `${i + 1}日`,
+    label: dateLabel({ day: "numeric" }, new Date(2000, 0, i + 1)),
   }));
 
-  const [decision, setDecision] = useState(false);
+  const changeMonth = (newYear: number | null, newMonth: number | null) => {
+    setYear(newYear);
+    setMonth(newMonth);
+    if (day) setDay(Math.min(day, daysInMonth(newYear, newMonth)));
+  };
 
-  useEffect(() => {
-    if (selectedTime || defaultValues[0] !== 0 || defaultValues[1] !== 20000) {
-      setDecision(true);
-    }
-  }, [selectedTime, defaultValues]);
+  const handleClear = () => {
+    onFormChange(null);
+    onFilterApply?.({}, new URLSearchParams());
+    onClose?.();
+  };
+
+  const handleApply = () => {
+    const timeToMinutes: { [key: string]: number } = {
+      "30 min": 30,
+      "1h": 60,
+      "1h 30min": 90,
+      "2h": 120,
+      "2h 30min": 150,
+      "3h": 180,
+    };
+    const date = year && month && day ? new Date(year, month - 1, day) : null;
+    const now = new Date();
+    const isToday = date?.toDateString() === now.toDateString();
+
+    const conditions: FilterConditions = {
+      min_budget: defaultValues[0] !== minBudget ? defaultValues[0] : undefined,
+      max_budget: defaultValues[1] !== maxBudget ? defaultValues[1] : undefined,
+      day_of_week: date?.getDay(),
+      staying_time: selectedTime ? timeToMinutes[selectedTime] : undefined,
+      // 今日を選んだときは、今の時刻から閉店までの時間で調べる
+      from_time:
+        selectedTime && isToday ? now.toTimeString().slice(0, 5) : undefined,
+    };
+
+    onFormChange({ time: selectedTime, year, month, day, budget: defaultValues });
+    onFilterApply?.(conditions, buildFilterParams(conditions));
+    onClose?.();
+  };
+
   return (
-    <div className="fixed bottom-0 left-0 bg-beige w-full h-[500px] rounded-t-[50px] z-90">
+    <div className="p app-bottom bg-beige max-h-[calc(var(--app-height)*0.88)] overflow-y-auto rounded-t-[32px] px-6 z-90">
       <div className="flex justify-center items-center">
         <div className="bg-black w-[138px] h-[3px] mt-[8.5px]"></div>
       </div>
-      <div className="text-black mt-11 ml-11 text-xl">Staying time</div>
+      <div className="text-black mt-6 text-xl">{t("stayingTime")}</div>
       {[
         [
           { label: "30 min", value: "30 min" },
@@ -111,29 +187,33 @@ function Filter({ onClose, onFilterApply }: FilterProps) {
           { label: "3h", value: "3h" },
         ],
       ].map((row, rowIdx) => (
-        <div key={rowIdx} className="flex gap-2 text-black mt-2 ml-11">
+        <div key={rowIdx} className="grid grid-cols-3 gap-2 text-black mt-2">
           {row.map((option) => (
             <div
               key={option.value}
-              className={`text-base bg-white w-fit h-fit py-2 px-2 rounded-xl min-w-15 flex items-center justify-center drop-shadow-1${
+              className={`text-base bg-white h-11 px-1 rounded-xl cursor-pointer flex items-center justify-center drop-shadow-1${
                 option.className ? " " + option.className : ""
               }`}
-              onClick={() => setSelectedTime(option.value)}
+              onClick={() =>
+                setSelectedTime(
+                  selectedTime === option.value ? null : option.value
+                )
+              }
               style={getButtonStyle(option.value)}
             >
-              {option.label}
+              {t(`times.${option.value}`)}
             </div>
           ))}
         </div>
       ))}
-      <div className="text-black mt-12 ml-11 text-xl">Staying date</div>
-      <div className="flex gap-4 w-[329px] mx-auto">
-        <div className="w-28">
+      <div className="text-black mt-6 text-xl">{t("stayingDate")}</div>
+      <div className="grid grid-cols-[1.3fr_1fr_1fr] gap-3 mt-2">
+        <div className="min-w-0">
           <Select
             options={years}
             value={years.find((y) => y.value === year) || null}
-            onChange={(v) => setYear(v?.value ?? null)}
-            placeholder="年"
+            onChange={(v) => changeMonth(v?.value ?? null, month)}
+            placeholder=""
             components={{
               DropdownIndicator: () => null,
               IndicatorSeparator: () => null,
@@ -143,12 +223,12 @@ function Filter({ onClose, onFilterApply }: FilterProps) {
           />
         </div>
 
-        <div className="w-20">
+        <div className="min-w-0">
           <Select
             options={months}
             value={months.find((m) => m.value === month) || null}
-            onChange={(v) => setMonth(v?.value ?? null)}
-            placeholder="月"
+            onChange={(v) => changeMonth(year, v?.value ?? null)}
+            placeholder=""
             components={{
               DropdownIndicator: () => null,
               IndicatorSeparator: () => null,
@@ -158,12 +238,12 @@ function Filter({ onClose, onFilterApply }: FilterProps) {
           />
         </div>
 
-        <div className="w-20">
+        <div className="min-w-0">
           <Select
             options={days}
             value={days.find((d) => d.value === day) || null}
             onChange={(v) => setDay(v?.value ?? null)}
-            placeholder="日"
+            placeholder=""
             components={{
               DropdownIndicator: () => null,
               IndicatorSeparator: () => null,
@@ -173,12 +253,12 @@ function Filter({ onClose, onFilterApply }: FilterProps) {
           />
         </div>
       </div>
-      <div className="text-black mt-12 ml-11 text-xl">Budget</div>
-      <div className="flex items-center justify-between w-[329px] mx-auto">
+      <div className="text-black mt-6 text-xl">{t("budget")}</div>
+      <div className="flex items-center justify-between w-full">
         <div className="w-fit">{minBudget.toLocaleString("ja-JP")}</div>
         <div className="w-fit">{maxBudget.toLocaleString("ja-JP")}</div>
       </div>
-      <div className="flex items-center justify-center">
+      <div className="px-2.5">
         <Slider
           className="rc-slider"
           range
@@ -198,60 +278,30 @@ function Filter({ onClose, onFilterApply }: FilterProps) {
           onChange={(value) => setDefaultValues(value as number[])}
         />
       </div>
-      <div className="flex items-center justify-start w-[329px] gap-2 mx-auto">
+      <div className="flex items-center justify-start w-full gap-2 mt-1">
         <p>¥</p>
-        <div className="w-[65px] p-2 text-center bg-white radius-3 box-shadow-1">
+        <div className="w-[80px] p-2 text-center bg-white radius-3 box-shadow-1">
           {defaultValues[0].toLocaleString("ja-JP")}
         </div>
         <p>~</p>
-        <div className="w-[65px] p-2 bg-white radius-3 box-shadow-1">
+        <div className="w-[80px] p-2 text-center bg-white radius-3 box-shadow-1">
           {defaultValues[1].toLocaleString("ja-JP")}
         </div>
       </div>
-      <div className="flex items-center justify-end w-[329px] mx-auto">
+      <div className="flex items-center w-full gap-3 mt-4 pb-5">
         <button
-          onClick={() => {
-            if (decision) {
-              const timeToMinutes: { [key: string]: number } = {
-                "30 min": 30,
-                "1h": 60,
-                "1h 30min": 90,
-                "2h": 120,
-                "2h 30min": 150,
-                "3h": 180,
-              };
-
-              let dayOfWeek: number | undefined;
-              if (year && month && day) {
-                const date = new Date(year, month - 1, day);
-                dayOfWeek = date.getDay();
-              }
-
-              const conditions: FilterConditions = {
-                min_budget:
-                  defaultValues[0] !== 0 ? defaultValues[0] : undefined,
-                max_budget:
-                  defaultValues[1] !== 20000 ? defaultValues[1] : undefined,
-                day_of_week: dayOfWeek,
-                staying_time: selectedTime
-                  ? timeToMinutes[selectedTime]
-                  : undefined,
-              };
-
-              const params = buildFilterParams(conditions);
-              onFilterApply?.(conditions, params);
-              onClose?.();
-            } else {
-              null;
-            }
-          }}
-          className={` w-20 h-fit px-2 py-1 radius-3 ${
-            decision
-              ? "bg-green text-white"
-              : "bg-white border-1 border-black text-black"
-          }`}
+          type="button"
+          onClick={handleClear}
+          className="h-12 flex-1 radius-3 border-1 border-black bg-white text-base text-black"
         >
-          Apply
+          {t("clearFilter")}
+        </button>
+        <button
+          type="button"
+          onClick={handleApply}
+          className="h-12 flex-[2] radius-3 bg-green text-base text-white"
+        >
+          {t("apply")}
         </button>
       </div>
     </div>

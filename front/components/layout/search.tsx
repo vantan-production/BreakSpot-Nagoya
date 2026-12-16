@@ -1,86 +1,30 @@
 "use client";
 
-import { useEffect, useState, useRef, useCallback } from "react";
-import { Shop } from "../../api/shop";
+import { useEffect, useState, useRef } from "react";
 import { useTranslation } from "react-i18next";
 
-type ShopData = {
-  id: number;
-  name: string;
-  description: string;
-  image_url: string;
-  address?: string;
-};
-
 type SearchProps = {
-  onFilteredShopsChange?: (shops: ShopData[]) => void;
-  filteredShops?: ShopData[];
+  onSearch?: (query: string) => void;
+  initialQuery?: string;
 };
 
-function Search({
-  onFilteredShopsChange,
-  filteredShops: propsFilteredShops,
-}: SearchProps) {
+function Search({ onSearch, initialQuery = "" }: SearchProps) {
   const { t } = useTranslation();
-  const [allShops, setAllShops] = useState<ShopData[]>([]);
-  const [filteredShops, setFilteredShops] = useState<ShopData[]>([]);
-  const [search, setSearch] = useState(true);
-  const [inputPH, setInputPH] = useState<string>("");
+  const [search, setSearch] = useState(!initialQuery);
+  const [inputPH, setInputPH] = useState<string>(initialQuery);
   const inputRef = useRef<HTMLInputElement>(null);
+  // 前の検索を戻して表示するときは、キーボードを出さない
+  const skipFocus = useRef(Boolean(initialQuery));
 
-  const handleSearchWithShops = useCallback(
-    (shopsToSearch: ShopData[]) => {
-      if (!inputPH.trim()) {
-        setFilteredShops(shopsToSearch);
-        onFilteredShopsChange?.(shopsToSearch);
-      } else {
-        const query = inputPH.toLowerCase().trim();
-        const result = shopsToSearch.filter((shop) => {
-          const translatedName = t(`shops.${shop.id}.name`, {
-            defaultValue: shop.name,
-          });
-          const translatedDescription = t(`shops.${shop.id}.description`, {
-            defaultValue: shop.description,
-          });
-          const translatedAddress = t(`shops.${shop.id}.address`, {
-            defaultValue: shop.address || "",
-          });
-
-          return (
-            translatedName.toLowerCase().includes(query) ||
-            translatedDescription.toLowerCase().includes(query) ||
-            translatedAddress.toLowerCase().includes(query)
-          );
-        });
-        setFilteredShops(result);
-        onFilteredShopsChange?.(result);
-      }
-    },
-    [inputPH, t, onFilteredShopsChange]
-  );
-
-  useEffect(() => {
-    if (propsFilteredShops && propsFilteredShops.length > 0) {
-      setAllShops(propsFilteredShops);
-      if (!inputPH.trim()) {
-        setFilteredShops(propsFilteredShops);
-        onFilteredShopsChange?.(propsFilteredShops);
-      } else {
-        handleSearchWithShops(propsFilteredShops);
-      }
-    }
-  }, [
-    propsFilteredShops,
-    inputPH,
-    handleSearchWithShops,
-    onFilteredShopsChange,
-  ]);
+  // 入力するたびに結果へ反映する
+  const handleChange = (value: string) => {
+    setInputPH(value);
+    onSearch?.(value);
+  };
 
   const handleSearch = () => {
-    handleSearchWithShops(allShops.length > 0 ? allShops : []);
-    if (inputRef.current) {
-      inputRef.current.blur();
-    }
+    onSearch?.(inputPH);
+    inputRef.current?.blur();
   };
 
   const handleKeyPress = (e: React.KeyboardEvent<HTMLInputElement>) => {
@@ -109,16 +53,15 @@ function Search({
   );
 
   const handleClear = () => {
-    setInputPH("");
-    const shopsToUse = allShops.length > 0 ? allShops : [];
-    setFilteredShops(shopsToUse);
-    onFilteredShopsChange?.(shopsToUse);
-    if (inputRef.current) {
-      inputRef.current.focus();
-    }
+    handleChange("");
+    inputRef.current?.focus();
   };
 
   useEffect(() => {
+    if (skipFocus.current) {
+      skipFocus.current = false;
+      return;
+    }
     if (inputPH) {
       setSearch(false);
     }
@@ -128,17 +71,17 @@ function Search({
   }, [inputPH, search]);
 
   return (
-    <div className="w-[382px] mx-auto h-14 bg-beige radius-2 p-2 box-shadow">
+    <div className="w-full h-14 bg-beige radius-2 p-2 box-shadow">
       {search ? (
         <div className="w-full h-full flex">
           <input
             type="text"
-            placeholder=" search coffee shop..."
-            onClick={() => setSearch(false)}
+            placeholder={t("searchPlaceholder")}
+            onFocus={() => setSearch(false)}
             ref={inputRef}
-            className="w-[297px] h-full bg-white radius-1 text-black/60 pl-1 text-start outline-none !important auto-line: none !important drop-shadow-1"
+            className="w-full min-w-0 flex-1 h-full bg-white radius-1 text-base text-black/60 pl-2 text-start outline-none !important auto-line: none !important drop-shadow-1"
           />
-          <div className="w-21 h-full flex items-center justify-center">
+          <div className="w-12 shrink-0 h-full flex items-center justify-center">
             <div className="w-8 h-8">
               <svg
                 xmlns="http://www.w3.org/2000/svg"
@@ -166,27 +109,29 @@ function Search({
           </div>
         </div>
       ) : (
-        <div className="w-full h-full flex justify-between">
-          <div className="relative w-[297px] h-full">
+        <div className="w-full h-full flex gap-2">
+          <div className="relative min-w-0 flex-1 h-full">
             <input
               type="text"
-              placeholder=" search coffee shop..."
+              placeholder={t("searchPlaceholder")}
               value={inputPH}
-              onChange={(e) => setInputPH(e.target.value)}
+              onChange={(e) => handleChange(e.target.value)}
               onKeyPress={handleKeyPress}
               ref={inputRef}
-              className="w-[297px] h-full bg-white radius-1 text-black/60 pl-1 text-start outline-none !important auto-line: none !important drop-shadow-1"
+              className="w-full min-w-0 flex-1 h-full bg-white radius-1 text-base text-black/60 pl-2 text-start outline-none !important auto-line: none !important drop-shadow-1"
             />
             {inputPH && (
               <button
                 onClick={handleClear}
+                type="button"
+                aria-label={t("clearSearch")}
                 className="absolute right-2 top-1/2 -translate-y-1/2"
               >
                 {closePH}
               </button>
             )}
           </div>
-          <div className="w-12 h-full flex items-center justify-center border-green border-1 radius-2">
+          <div className="w-12 shrink-0 h-full flex items-center justify-center border-green border-1 radius-2">
             <button className="w-8 h-8" onClick={handleSearch} type="button">
               <svg
                 xmlns="http://www.w3.org/2000/svg"

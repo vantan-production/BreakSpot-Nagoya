@@ -1,14 +1,31 @@
 import { NextRequest, NextResponse } from "next/server";
 
 const NAGOYA_STATION = "愛知県名古屋市中村区名駅１丁目１−４";
-const API_KEY = process.env.NEXT_PUBLIC_API_KEY;
+// サーバー専用の鍵。ブラウザに出る NEXT_PUBLIC_API_KEY はサイト制限付きで、この API には使えない
+const API_KEY = process.env.MAPS_SERVER_KEY;
+
+// 誰でも呼べる窓口なので、料金がかからないように1日の回数を制限する
+const DAILY_LIMIT = 300;
+let counter = { day: "", count: 0 };
+
+function withinDailyLimit() {
+  const day = new Date().toISOString().slice(0, 10);
+  if (counter.day !== day) counter = { day, count: 0 };
+  counter.count += 1;
+  return counter.count <= DAILY_LIMIT;
+}
 
 export async function GET(request: NextRequest) {
   const searchParams = request.nextUrl.searchParams;
-  const mode = searchParams.get("mode") || "walking";
   const destination = searchParams.get("destination");
 
-  if (!destination) {
+  // 「|」や「enc:」を使うと1回で複数の行き先を渡せて、その数だけ料金がかかるため断る
+  if (
+    !destination ||
+    destination.length > 200 ||
+    destination.includes("|") ||
+    destination.trim().toLowerCase().startsWith("enc:")
+  ) {
     return NextResponse.json(
       { success: false, message: "Destination is required" },
       { status: 400 }
@@ -22,20 +39,27 @@ export async function GET(request: NextRequest) {
     );
   }
 
+  if (!withinDailyLimit()) {
+    return NextResponse.json(
+      { success: false, message: "Daily limit exceeded" },
+      { status: 429 }
+    );
+  }
+
   try {
     const response = await fetch(
       `https://maps.googleapis.com/maps/api/distancematrix/json?origins=${encodeURIComponent(
         NAGOYA_STATION
       )}&destinations=${encodeURIComponent(
         destination
-      )}&mode=${mode}&language=ja&key=${API_KEY}`
+      )}&mode=walking&language=ja&key=${API_KEY}`
     );
 
     const data = await response.json();
 
     if (data.status !== "OK") {
       return NextResponse.json(
-        { success: false, message: `API error: ${data.status}`, data },
+        { success: false, message: `API error: ${data.status}` },
         { status: 400 }
       );
     }
@@ -47,7 +71,6 @@ export async function GET(request: NextRequest) {
         {
           success: false,
           message: `Element error: ${element?.status || "NO_ELEMENT"}`,
-          data: element,
         },
         { status: 400 }
       );
@@ -62,13 +85,9 @@ export async function GET(request: NextRequest) {
         distance_meters: element.distance.value,
       },
     });
-  } catch (error) {
+  } catch {
     return NextResponse.json(
-      {
-        success: false,
-        message: "Error fetching travel time",
-        error: String(error),
-      },
+      { success: false, message: "Error fetching travel time" },
       { status: 500 }
     );
   }

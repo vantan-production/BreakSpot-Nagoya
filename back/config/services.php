@@ -28,6 +28,12 @@ return [
         'region' => env('AWS_DEFAULT_REGION', 'us-east-1'),
     ],
 
+    // 所要時間の計算と同じ、サーバー専用の鍵を使う
+    'google_places' => [
+        'key' => env('MAPS_SERVER_KEY'),
+        'daily_limit' => (int) env('GOOGLE_PLACES_DAILY_LIMIT', 30),
+    ],
+
     'slack' => [
         'notifications' => [
             'bot_user_oauth_token' => env('SLACK_BOT_USER_OAUTH_TOKEN'),

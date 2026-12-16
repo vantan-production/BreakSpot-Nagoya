@@ -25,6 +25,8 @@ export const register = async (
         method: "POST",
         headers: {
           "Content-Type": "application/json",
+          // 入力エラーのときも、HTML ではなく JSON で返してもらう
+          Accept: "application/json",
         },
         body: JSON.stringify(req),
       }

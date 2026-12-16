@@ -4,8 +4,11 @@ type loginRequest = {
 };
 
 type loginResponse = {
-  succsess: boolean;
-  data: {
+  success: boolean;
+  // メールアドレスやパスワードが違うとき true。通信の失敗では付かない
+  rejected?: boolean;
+  message?: string;
+  data?: {
     user_id: number;
     user_name: string;
     token: string;
@@ -20,26 +23,25 @@ export const login = async (req: loginRequest): Promise<loginResponse> => {
         method: "POST",
         headers: {
           "Content-Type": "application/json",
+          // 入力エラーのときも、HTML ではなく JSON で返してもらう
+          Accept: "application/json",
         },
         body: JSON.stringify(req),
       }
     );
 
-    const data: loginResponse = await response.json();
-
+    const result = await response.json();
     if (!response.ok) {
       return {
         success: false,
-        message: data.message || "ログインに失敗しました",
+        rejected: response.status === 401 || response.status === 422,
+        message: result.message,
       };
     }
 
-    return data;
+    return result;
   } catch (error) {
     console.error(error);
-    return {
-      success: false,
-      message: "ログインに失敗しました",
-    };
+    return { success: false };
   }
 };

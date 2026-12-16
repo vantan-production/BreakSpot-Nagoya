@@ -6,7 +6,11 @@
   --font-size-h4: 18px;
   --font-size-p: 16px;
   --font-size-small: 12px;
-  --font-family: "Huninn", sans-serif;
+  --app-width: 430px;
+  /* アプリの画面の高さと、端末の上下の余白。PC ではスマホの枠に合わせて変える */
+  --app-height: 100dvh;
+  --app-safe-top: env(safe-area-inset-top);
+  --app-safe-bottom: env(safe-area-inset-bottom);
 }
 
 @theme inline {
@@ -28,17 +32,103 @@
   --padding-4: 16px;
 }
 
-@media (prefers-color-scheme: dark) {
-  :root {
-    --background: #0a0a0a;
-    --foreground: #ededed;
-  }
+/* 画面の配色は明るい背景が前提なので、端末がダークモードでも文字色を変えない */
+:root {
+  color-scheme: light;
+  --background: #e6e1d6;
+  --foreground: #050505;
 }
 
 body {
   background: var(--background);
   color: var(--foreground);
   font-family: Arial, Helvetica, sans-serif;
+  -webkit-text-size-adjust: 100%;
+}
+
+.app-frame {
+  width: 100%;
+  max-width: var(--app-width);
+  min-height: var(--app-height);
+  margin: 0 auto;
+  background: var(--color-beige);
+}
+
+/* 画面下に固定する部品。ホームバーのある iPhone では、その分だけ余白を足す */
+.app-bottom {
+  position: fixed;
+  right: 0;
+  bottom: 0;
+  left: 0;
+  width: 100%;
+  max-width: var(--app-width);
+  margin: 0 auto;
+  padding-bottom: var(--app-safe-bottom);
+}
+
+/* PC で開いたときは、スマホの枠の中に表示する（横向きのスマホやタブレットは対象外） */
+@media (min-width: 768px) and (pointer: fine) {
+  :root {
+    --phone-bezel: 12px;
+    --app-height: calc(min(844px, 100dvh - 48px) - var(--phone-bezel) * 2);
+    --app-safe-top: 40px;
+    --app-safe-bottom: 20px;
+  }
+  body {
+    display: grid;
+    min-height: 100dvh;
+    place-items: center;
+  }
+  .phone {
+    position: relative;
+    box-sizing: content-box;
+    width: 390px;
+    height: var(--app-height);
+    overflow: hidden;
+    border: var(--phone-bezel) solid #17171a;
+    border-radius: 56px;
+    background: var(--color-beige);
+    box-shadow:
+      0 0 0 2px #3b3b40,
+      0 24px 60px rgb(0 0 0 / 0.28);
+    /* position: fixed の部品（メニューや通知）を、ブラウザではなく枠に固定する */
+    transform: translateZ(0);
+  }
+  .phone > .app-frame {
+    height: 100%;
+    overflow-y: auto;
+    overscroll-behavior: contain;
+    scrollbar-width: none;
+  }
+  /* 上のカメラ部分と、下のホームバー */
+  .phone::before,
+  .phone::after {
+    content: "";
+    position: absolute;
+    left: 50%;
+    z-index: 200;
+    border-radius: 999px;
+    background: #17171a;
+    transform: translateX(-50%);
+    pointer-events: none;
+  }
+  .phone::before {
+    top: 10px;
+    width: 104px;
+    height: 26px;
+  }
+  .phone::after {
+    bottom: 7px;
+    width: 128px;
+    height: 5px;
+  }
+}
+
+.no-scrollbar {
+  scrollbar-width: none;
+}
+.no-scrollbar::-webkit-scrollbar {
+  display: none;
 }
 
 @layer components {
@@ -59,39 +149,39 @@ body {
   }
   .h1 {
     font-size: var(--font-size-h1);
-    font-family: var(--font-family);
+    font-family: var(--font-huninn), "Huninn", sans-serif;
     letter-spacing: 0.02em;
   }
   .h2 {
     font-size: var(--font-size-h2);
-    font-family: var(--font-family);
+    font-family: var(--font-huninn), "Huninn", sans-serif;
     letter-spacing: 0.03em;
   }
   .h3 {
     font-size: var(--font-size-h3);
-    font-family: var(--font-family);
+    font-family: var(--font-huninn), "Huninn", sans-serif;
     letter-spacing: 0.03em;
   }
   .h4 {
     font-size: var(--font-size-h4);
-    font-family: var(--font-family);
+    font-family: var(--font-huninn), "Huninn", sans-serif;
     letter-spacing: 0.03em;
   }
   .p {
     font-size: var(--font-size-p);
-    font-family: var(--font-family);
+    font-family: var(--font-huninn), "Huninn", sans-serif;
     letter-spacing: 0.03em;
   }
   .small {
     font-size: var(--font-size-small);
-    font-family: var(--font-family);
+    font-family: var(--font-huninn), "Huninn", sans-serif;
     letter-spacing: 0.02em;
   }
 }
 
 .rc-slider {
   position: relative;
-  width: 329px !important;
+  width: 100% !important;
   height: 24px;
   border-radius: var(--radius-2) !important;
   touch-action: none;
@@ -141,4 +231,42 @@ body {
   width: 100%;
   height: 8px !important;
   background: transparent;
+}
+
+/* 通知。画面下のメニュー（高さ 56px）のすぐ上に重ねる */
+.app-toast {
+  position: fixed;
+  right: 0;
+  bottom: calc(var(--app-safe-bottom) + 56px + 12px);
+  left: 0;
+  z-index: 60;
+  display: flex;
+  justify-content: center;
+  padding: 0 16px;
+  pointer-events: none;
+}
+
+.app-toast-body {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding: 12px 18px;
+  border-radius: 12px;
+  background: var(--color-black);
+  color: var(--color-white);
+  box-shadow: 0 4px 14px rgb(0 0 0 / 0.25);
+  animation: app-toast-in 0.2s ease-out;
+}
+
+@keyframes app-toast-in {
+  from {
+    opacity: 0;
+    transform: translateY(12px);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .app-toast-body {
+    animation: none;
+  }
 }

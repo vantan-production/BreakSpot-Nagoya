@@ -1,9 +1,18 @@
 "use client";
 import { Card } from "../../../components/features/card";
 import Header from "../../../components/layout/header";
+import { PhotoNote } from "../../../components/ui/photo-note";
 import TabBar from "../../../components/layout/navbar";
 import { Shop } from "../../../api/shop";
-import { FilterConditions } from "../../../components/layout/filter";
+import {
+  type FilterConditions,
+  type FilterForm,
+} from "../../../components/layout/filter";
+import {
+  useListMemory,
+  useReturnedConditions,
+} from "../../../components/ui/list-memory";
+import { matchesShop } from "../../../components/layout/match-shop";
 import { useState, useEffect } from "react";
 import { useTranslation } from "react-i18next";
 import { type shopRequest } from "../../../api/shop";
@@ -15,14 +24,37 @@ type UserInfo = {
   token: string | null;
 };
 
+type ListConditions = {
+  filterParams: string;
+  filterForm: FilterForm | null;
+  genre: string | null;
+  query: string;
+};
+
 export default function ShopList() {
   const { t } = useTranslation();
+  const returned = useReturnedConditions<ListConditions>("/top");
   const [isFilterOpen, setIsFilterOpen] = useState(false);
   const [shops, setShops] = useState<shopRequest[]>([]);
-  const [filterParams, setFilterParams] = useState<URLSearchParams>(
-    new URLSearchParams()
+  const [status, setStatus] = useState<"loading" | "ready" | "error">(
+    "loading"
   );
-  const [selectedGenre, setSelectedGenre] = useState<string | null>(null);
+  const [filterParams, setFilterParams] = useState<URLSearchParams>(
+    () => new URLSearchParams(returned?.filterParams)
+  );
+  const [filterForm, setFilterForm] = useState<FilterForm | null>(
+    returned?.filterForm ?? null
+  );
+  const [searchQuery, setSearchQuery] = useState(returned?.query ?? "");
+  const [selectedGenre, setSelectedGenre] = useState<string | null>(
+    returned?.genre ?? null
+  );
+  useListMemory("/top", status === "ready", {
+    filterParams: filterParams.toString(),
+    filterForm,
+    genre: selectedGenre,
+    query: searchQuery,
+  } satisfies ListConditions);
   const [userInfo, setUserInfo] = useState<UserInfo>({
     userId: null,
     userName: null,
@@ -41,27 +73,27 @@ export default function ShopList() {
     });
   }, []);
 
-  const fetchShops = async (params?: URLSearchParams) => {
-    try {
-      const res = await Shop(params);
-      if (res.success && res.data.length > 0) {
-        setShops(res.data);
-        Cookies.set("selectedShops", JSON.stringify(res.data));
-      } else {
-        setShops([]);
-      }
-    } catch (error) {
-      console.error(error);
-      setShops([]);
-    }
-  };
-
   useEffect(() => {
     const params = new URLSearchParams(filterParams);
     if (selectedGenre) {
       params.append("genre", selectedGenre);
     }
-    fetchShops(params);
+    // 時間がたってから調べ直したときも、今の時刻から閉店までで判定する
+    if (params.has("from_time")) {
+      params.set("from_time", new Date().toTimeString().slice(0, 5));
+    }
+
+    // 続けて条件を変えたときに、古い結果で上書きしない
+    let active = true;
+    setStatus("loading");
+    Shop(params).then((res) => {
+      if (!active) return;
+      setShops(res.success ? res.data : []);
+      setStatus(res.success ? "ready" : "error");
+    });
+    return () => {
+      active = false;
+    };
   }, [filterParams, selectedGenre, userInfo.token]);
 
   const handleFilterApply = (
@@ -75,11 +107,9 @@ export default function ShopList() {
     setSelectedGenre(genre);
   };
 
-  const handleFilteredShopsChange = (filteredShops: any[]) => {
-    setShops(filteredShops);
-  };
+  const matchedShops = shops.filter((shop) => matchesShop(shop, searchQuery, t));
 
-  const translatedShops = shops.map((shop) => ({
+  const translatedShops = matchedShops.map((shop) => ({
     ...shop,
     name: t(`shops.${shop.id}.name`, { defaultValue: shop.name }),
     description: t(`shops.${shop.id}.description`, {
@@ -89,8 +119,7 @@ export default function ShopList() {
   }));
 
   return (
-    <div className="bg-beige h-screen">
-      <div className="h-[260px] bg-beige"></div>
+    <div className="bg-beige min-h-(--app-height) pb-[calc(var(--app-safe-bottom)+72px)]">
       <div className="bg-beige">
         <Header
           getGenreTab={true}
@@ -98,26 +127,33 @@ export default function ShopList() {
           getSearch={true}
           getBackButton={false}
           onFilterOpen={setIsFilterOpen}
-          className="max-h-[248px]"
+          onSearch={setSearchQuery}
+          onGenreChange={handleGenreChange}
+          onFilterApply={handleFilterApply}
+          onFilterFormChange={setFilterForm}
+          initialQuery={returned?.query}
+          initialGenre={returned?.genre}
+          initialFilterForm={returned?.filterForm}
         />
+        <div className="h-2" />
+        {translatedShops.some((shop) => shop.image_urls.length > 0) && (
+          <PhotoNote />
+        )}
         {translatedShops.length > 0 ? (
-          translatedShops.slice(0, 20).map((item) => (
+          translatedShops.map((item) => (
             <div className="py-1" key={item.id}>
               <Card shop={item} />
             </div>
           ))
         ) : (
           <div className="text-center py-8 text-black/60">
-            {t("noResults", { defaultValue: "結果がありません" })}
+            {t(status === "ready" ? "noResults" : status)}
           </div>
         )}
         {!isFilterOpen && (
-          <div className="fixed bottom-3">
-            <TabBar />
-          </div>
+          <TabBar />
         )}
       </div>
-      <div className="h-[80px] bg-beige"></div>
     </div>
   );
 }

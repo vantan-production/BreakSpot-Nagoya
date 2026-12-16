@@ -4,56 +4,52 @@ namespace App\Http\Controllers;
 
 use App\Models\Waypoint;
 use Illuminate\Http\Request;
-use App\Models\TravelPlan;
-use PhpParser\Node\Stmt\Foreach_;
 
 class WaypointTableController extends Controller
 {
+    // どの処理も、本人の旅行プランだけを対象にする（他人のものは 404）
+
     public function index(Request $request) {
-        try {
-            $shops = [];
-            $times = [];
+        $validated = $request->validate(['travel_plan_id' => 'required|integer']);
 
-            $travel_plan = TravelPlan::find($request->travel_plan_id);
-            $waypoints = $travel_plan->waypoints()
-                ->with('shopid,name,description,min_budget,opens_at,closes_at')
-                ->get();
-            
-            foreach ($waypoints as $waypoint) {
-                $shops[] = $waypoint->shop;
-                $times[] = $waypoint->time;
-            };
-
-        } catch(\Exception $e) {
-            return response()->json([
-                'success' => false,
-                'message' => '行き先の取得に失敗しました',
-                'error' => $e->getMessage(),
-            ]);
-        }
+        $waypoints = $request->user()->travelPlans()
+            ->findOrFail($validated['travel_plan_id'])
+            ->waypoints()
+            ->with('shop:id,name,description,min_budget,opens_at,closes_at')
+            ->get();
 
         return response()->json([
             "success" => true,
             "data" => [
-                'time' => $times,
+                'time' => $waypoints->pluck('time'),
             ],
-            "shop" => $shops,
+            "shop" => $waypoints->pluck('shop'),
         ]);
     }
 
-    public function store(Request $request){
-        Waypoint::create([
-            'travel_plan_id'=> $request->travel_plan_id,
-            'shop_id'=>$request->shop_id,
-            'time' =>$request->time
+    public function store(Request $request) {
+        $validated = $request->validate([
+            'travel_plan_id' => 'required|integer',
+            'shop_id' => 'required|integer|exists:shops,id',
+            'time' => 'required|date_format:H:i,H:i:s',
         ]);
+
+        $waypoint = $request->user()->travelPlans()
+            ->findOrFail($validated['travel_plan_id'])
+            ->waypoints()
+            ->create($validated);
 
         return response()->json([
-            "success"=>true
-        ]);
+            "success" => true,
+            "data" => ["id" => $waypoint->id],
+        ], 201);
     }
 
-    public function destroy($id){
-        Waypoint::destroy($id);
+    public function destroy(Request $request, int $id) {
+        Waypoint::whereIn('travel_plan_id', $request->user()->travelPlans()->select('id'))
+            ->findOrFail($id)
+            ->delete();
+
+        return response()->json(['success' => true]);
     }
 }

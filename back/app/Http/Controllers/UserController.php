@@ -13,10 +13,10 @@ use Illuminate\Support\Facades\Hash;
 class UserController extends Controller
 {
     public function index(Request $request) {
-        $users = User::all();
+        // 全員分を返すとメールアドレスが漏れるため、ログイン中の本人だけを返す
         return response()->json([
             "success" => true,
-            "data" => $users,
+            "data" => $request->user(),
         ]);
     }
     public function store(RegisterRequest $request)

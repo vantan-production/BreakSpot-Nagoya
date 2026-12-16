@@ -2,16 +2,12 @@
 
 namespace App\Http\Controllers;
 
-use App\Models\TravelPlan;
 use Illuminate\Http\Request;
-use Illuminate\Support\Facades\Auth;
-use App\Models\User;
+
 class TravelPlansTableController extends Controller
 {
     public function index(Request $request) {
-        /** @var User $user */
-        $user = Auth::User();
-        $travelPlans = $user->travelPlans()->select(
+        $travelPlans = $request->user()->travelPlans()->select(
             'id',
             'budget',
             'staying_time',
@@ -24,25 +20,25 @@ class TravelPlansTableController extends Controller
         ]);
     }
 
-
-    public function store(Request $request){
-        $userId = Auth::user()->id;
-
-        TravelPlan::create([
-            'user_id' => $userId,
-            'budget' => $request->budget,
-            'staying_time' => $request->staying_time,
-            'stay_at' => $request->stay_at
+    public function store(Request $request) {
+        $validated = $request->validate([
+            'budget' => 'required|integer|min:0',
+            'staying_time' => 'required|integer|min:0',
+            'stay_at' => 'required|date_format:H:i,H:i:s',
         ]);
+
+        $travelPlan = $request->user()->travelPlans()->create($validated);
 
         return response()->json([
-            'success'=>true
-        ]);
+            'success' => true,
+            'data' => ['id' => $travelPlan->id],
+        ], 201);
     }
 
-    public function destroy($id){
-        TravelPlan::destroy($id);
-    }
+    public function destroy(Request $request, int $id) {
+        // 本人のプランだけを対象にする（他人のものは 404）
+        $request->user()->travelPlans()->findOrFail($id)->delete();
 
+        return response()->json(['success' => true]);
+    }
 }
-

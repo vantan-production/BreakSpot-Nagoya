@@ -14,6 +14,7 @@ class ShopTableController extends Controller
             'is_cafe', 
             'name', 
             'description', 
+            'genres',
             'opens_at', 
             'closes_at', 
             'min_budget', 
@@ -21,6 +22,7 @@ class ShopTableController extends Controller
             'phone_number',
             'latitude',
             'longitude',
+            'google_place_id',
             'is_sun',
             'is_mon',
             'is_tue',
@@ -30,7 +32,8 @@ class ShopTableController extends Controller
             'is_sat'
         );
 
-        $filters = $request->all();
+        // 配列など、想定しない形の値は無視する
+        $filters = array_filter($request->query(), 'is_scalar');
 
         if (isset($filters['min_budget'])) {
             $query->where('min_budget', '>=', (int)$filters['min_budget']);
@@ -59,13 +62,21 @@ class ShopTableController extends Controller
         }
 
         if (isset($filters['genre']) && $filters['genre']) {
-            $genre = $filters['genre'];
-            $query->where('description', 'LIKE', '%' . $genre . '%');
+            $query->whereJsonContains('genres', $filters['genre']);
         }
 
         if (isset($filters['staying_time'])) {
             $stayingTimeMinutes = (int)$filters['staying_time'];
-            $query->whereRaw('TIMESTAMPDIFF(MINUTE, CONCAT(CURDATE(), " ", opens_at), CONCAT(CURDATE(), " ", closes_at)) >= ?', [$stayingTimeMinutes]);
+            // from_time（今の時刻）があれば、その時刻から閉店までの長さで調べる
+            $fromTime = (string) ($filters['from_time'] ?? '');
+            if (!preg_match('/^([01]\d|2[0-3]):[0-5]\d$/', $fromTime)) {
+                $fromTime = '00:00';
+            }
+            // 閉店が翌日になる店（18:00〜02:00 など）は24時間を足す
+            $query->whereRaw(
+                '(TIME_TO_SEC(closes_at) + IF(closes_at <= opens_at, 86400, 0) - GREATEST(TIME_TO_SEC(opens_at), TIME_TO_SEC(?))) / 60 >= ?',
+                [$fromTime, $stayingTimeMinutes]
+            );
         }
 
         $shops = $query->get();
@@ -78,7 +89,6 @@ class ShopTableController extends Controller
         return response()->json([
             "success" => true,
             "data" => $shops,
-            "test" => $filters,
         ]);
     }
 

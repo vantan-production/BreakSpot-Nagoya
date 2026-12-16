@@ -5,34 +5,25 @@ export type travelMapResponse = {
   };
 };
 
+// 名古屋駅からの徒歩時間を取得する。取得できないときは null
 export async function travelMap(
   destination: string
-): Promise<travelMapResponse> {
+): Promise<travelMapResponse | null> {
   try {
-    const baseUrl = "/api/travelMap";
-
-    const walkingResponse = await fetch(
-      `${baseUrl}?mode=walking&destination=${encodeURIComponent(destination)}`
+    const response = await fetch(
+      `/api/travelMap?mode=walking&destination=${encodeURIComponent(destination)}`
     );
-
-    const walkingData = await walkingResponse.json();
-
-    const walkResult = walkingData.success
-      ? {
-          time: walkingData.data.duration_seconds
-            ? Math.round(walkingData.data.duration_seconds / 60)
-            : 0,
-          distance: walkingData.data.distance || "0",
-        }
-      : { time: 0, distance: "0" };
+    const result = await response.json();
+    if (!result.success) return null;
 
     return {
-      walk: walkResult,
+      walk: {
+        time: Math.max(1, Math.round(result.data.duration_seconds / 60)),
+        distance: result.data.distance,
+      },
     };
   } catch (error) {
     console.error("Error fetching travel time:", error);
-    return {
-      walk: { time: 0, distance: "0" },
-    };
+    return null;
   }
 }
