@@ -72,15 +72,18 @@ export function weeklyHours(
     const name = weekday.format(new Date(2023, 0, 1 + day));
     if (rows.length === 0) return `${name}: ${t("closed")}`;
 
-    const weeks = rows[0].weeks;
-    const note = weeks
-      ? ` (${t("closedWeeks", {
-          weeks: [1, 2, 3, 4, 5]
-            .filter((n) => !weeks.includes(n))
-            .map((n) => (language === "en" ? ORDINALS[n - 1] : n))
-            .join(", "),
-        })})`
-      : "";
+    // どの時間帯も営業しない週だけを、休みとして書く
+    const closedWeeks = [1, 2, 3, 4, 5].filter((week) =>
+      rows.every((hour) => hour.weeks !== null && !hour.weeks.includes(week))
+    );
+    const note =
+      closedWeeks.length > 0
+        ? ` (${t("closedWeeks", {
+            weeks: closedWeeks
+              .map((week) => (language === "en" ? ORDINALS[week - 1] : week))
+              .join(", "),
+          })})`
+        : "";
     return `${name}: ${rows.map(format).join(", ")}${note}`;
   });
 }
