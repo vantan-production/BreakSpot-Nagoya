@@ -21,6 +21,9 @@ export default function ShopList() {
   const { t } = useTranslation();
   const [isFilterOpen, setIsFilterOpen] = useState(false);
   const [shops, setShops] = useState<shopRequest[]>([]);
+  const [status, setStatus] = useState<"loading" | "ready" | "error">(
+    "loading"
+  );
   const [filterParams, setFilterParams] = useState<URLSearchParams>(
     new URLSearchParams()
   );
@@ -53,7 +56,9 @@ export default function ShopList() {
     // 続けて条件を変えたときに、古い結果で上書きしない
     let active = true;
     Shop(params).then((res) => {
-      if (active) setShops(res.success ? res.data : []);
+      if (!active) return;
+      setShops(res.success ? res.data : []);
+      setStatus(res.success ? "ready" : "error");
     });
     return () => {
       active = false;
@@ -83,7 +88,7 @@ export default function ShopList() {
   }));
 
   return (
-    <div className="bg-beige min-h-dvh pb-[calc(env(safe-area-inset-bottom)+72px)]">
+    <div className="bg-beige min-h-(--app-height) pb-[calc(var(--app-safe-bottom)+72px)]">
       <div className="bg-beige">
         <Header
           getGenreTab={true}
@@ -107,7 +112,7 @@ export default function ShopList() {
           ))
         ) : (
           <div className="text-center py-8 text-black/60">
-            {t("noResults", { defaultValue: "結果がありません" })}
+            {t(status === "ready" ? "noResults" : status)}
           </div>
         )}
         {!isFilterOpen && (

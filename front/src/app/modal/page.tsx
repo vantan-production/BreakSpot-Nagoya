@@ -36,7 +36,7 @@ export default function Page() {
         onClickSubmit={() => onSubmition()}
         onCloseModal={() => isModalOpen()}
       />
-      <TabBar onBookmarkClick={isModalOpen} />
+      <TabBar />
     </div>
   );
 }

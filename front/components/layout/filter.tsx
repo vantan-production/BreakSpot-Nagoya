@@ -56,6 +56,13 @@ export const buildFilterParams = (
   return params;
 };
 
+const DATE_LOCALES: Record<string, string> = {
+  en: "en",
+  ja: "ja",
+  kr: "ko",
+  cn: "zh-CN",
+};
+
 type FilterProps = {
   initialForm: FilterForm | null;
   onFormChange: (form: FilterForm | null) => void;
@@ -69,7 +76,12 @@ function Filter({
   onClose,
   onFilterApply,
 }: FilterProps) {
-  const { t } = useTranslation();
+  const { t, i18n } = useTranslation();
+  // 年月日を、表示中の言語の書き方にする（例: 12月 / Dec / 12월）
+  const dateLabel = (options: Intl.DateTimeFormatOptions, date: Date) =>
+    new Intl.DateTimeFormat(DATE_LOCALES[i18n.language] ?? "en", options).format(
+      date
+    );
   const today = new Date();
   const [defaultValues, setDefaultValues] = useState(
     initialForm?.budget ?? [0, 20000]
@@ -101,18 +113,27 @@ function Filter({
   const END_YEAR = new Date().getFullYear() + 10;
   const years = Array.from({ length: END_YEAR - START_YEAR + 1 }, (_, i) => {
     const y = START_YEAR + i;
-    return { value: y, label: `${y}年` };
+    return { value: y, label: dateLabel({ year: "numeric" }, new Date(y, 0, 1)) };
   });
 
   const months = Array.from({ length: 12 }, (_, i) => ({
     value: i + 1,
-    label: `${i + 1}月`,
+    label: dateLabel({ month: "short" }, new Date(2000, i, 1)),
   }));
 
-  const days = Array.from({ length: 31 }, (_, i) => ({
+  // 2月31日のような、ない日付を選べないようにする
+  const daysInMonth = (y: number | null, m: number | null) =>
+    y && m ? new Date(y, m, 0).getDate() : 31;
+  const days = Array.from({ length: daysInMonth(year, month) }, (_, i) => ({
     value: i + 1,
-    label: `${i + 1}日`,
+    label: dateLabel({ day: "numeric" }, new Date(2000, 0, i + 1)),
   }));
+
+  const changeMonth = (newYear: number | null, newMonth: number | null) => {
+    setYear(newYear);
+    setMonth(newMonth);
+    if (day) setDay(Math.min(day, daysInMonth(newYear, newMonth)));
+  };
 
   const handleClear = () => {
     onFormChange(null);
@@ -149,11 +170,11 @@ function Filter({
   };
 
   return (
-    <div className="app-bottom bg-beige max-h-[88dvh] overflow-y-auto rounded-t-[32px] px-6 z-90">
+    <div className="p app-bottom bg-beige max-h-[calc(var(--app-height)*0.88)] overflow-y-auto rounded-t-[32px] px-6 z-90">
       <div className="flex justify-center items-center">
         <div className="bg-black w-[138px] h-[3px] mt-[8.5px]"></div>
       </div>
-      <div className="text-black mt-6 text-xl">Staying time</div>
+      <div className="text-black mt-6 text-xl">{t("stayingTime")}</div>
       {[
         [
           { label: "30 min", value: "30 min" },
@@ -180,19 +201,19 @@ function Filter({
               }
               style={getButtonStyle(option.value)}
             >
-              {option.label}
+              {t(`times.${option.value}`)}
             </div>
           ))}
         </div>
       ))}
-      <div className="text-black mt-6 text-xl">Staying date</div>
+      <div className="text-black mt-6 text-xl">{t("stayingDate")}</div>
       <div className="grid grid-cols-[1.3fr_1fr_1fr] gap-3 mt-2">
         <div className="min-w-0">
           <Select
             options={years}
             value={years.find((y) => y.value === year) || null}
-            onChange={(v) => setYear(v?.value ?? null)}
-            placeholder="年"
+            onChange={(v) => changeMonth(v?.value ?? null, month)}
+            placeholder=""
             components={{
               DropdownIndicator: () => null,
               IndicatorSeparator: () => null,
@@ -206,8 +227,8 @@ function Filter({
           <Select
             options={months}
             value={months.find((m) => m.value === month) || null}
-            onChange={(v) => setMonth(v?.value ?? null)}
-            placeholder="月"
+            onChange={(v) => changeMonth(year, v?.value ?? null)}
+            placeholder=""
             components={{
               DropdownIndicator: () => null,
               IndicatorSeparator: () => null,
@@ -222,7 +243,7 @@ function Filter({
             options={days}
             value={days.find((d) => d.value === day) || null}
             onChange={(v) => setDay(v?.value ?? null)}
-            placeholder="日"
+            placeholder=""
             components={{
               DropdownIndicator: () => null,
               IndicatorSeparator: () => null,
@@ -232,7 +253,7 @@ function Filter({
           />
         </div>
       </div>
-      <div className="text-black mt-6 text-xl">Budget</div>
+      <div className="text-black mt-6 text-xl">{t("budget")}</div>
       <div className="flex items-center justify-between w-full">
         <div className="w-fit">{minBudget.toLocaleString("ja-JP")}</div>
         <div className="w-fit">{maxBudget.toLocaleString("ja-JP")}</div>
@@ -259,11 +280,11 @@ function Filter({
       </div>
       <div className="flex items-center justify-start w-full gap-2 mt-1">
         <p>¥</p>
-        <div className="w-[65px] p-2 text-center bg-white radius-3 box-shadow-1">
+        <div className="w-[80px] p-2 text-center bg-white radius-3 box-shadow-1">
           {defaultValues[0].toLocaleString("ja-JP")}
         </div>
         <p>~</p>
-        <div className="w-[65px] p-2 bg-white radius-3 box-shadow-1">
+        <div className="w-[80px] p-2 text-center bg-white radius-3 box-shadow-1">
           {defaultValues[1].toLocaleString("ja-JP")}
         </div>
       </div>
@@ -273,14 +294,14 @@ function Filter({
           onClick={handleClear}
           className="h-12 flex-1 radius-3 border-1 border-black bg-white text-base text-black"
         >
-          {t("clearFilter", { defaultValue: "Clear" })}
+          {t("clearFilter")}
         </button>
         <button
           type="button"
           onClick={handleApply}
           className="h-12 flex-[2] radius-3 bg-green text-base text-white"
         >
-          Apply
+          {t("apply")}
         </button>
       </div>
     </div>

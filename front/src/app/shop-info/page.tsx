@@ -25,24 +25,15 @@ function ShopInfoContent() {
 
   const [shopInfo, setShopInfo] = useState<shopRequest>();
   const [loading, setLoading] = useState(true);
+  // 一緒に寄る候補（カフェ以外の店）と、その中で選んだ店
+  const [nextShops, setNextShops] = useState<shopRequest[]>([]);
+  const [nextShopId, setNextShopId] = useState<number | null>(null);
   const [travelTime, setTravelTime] = useState<travelMapResponse | null>(null);
+  const [travelLoading, setTravelLoading] = useState(true);
   const [googlePlace, setGooglePlace] = useState<GooglePlace | null>(null);
   // Google の情報を待つ間は、仮の住所や電話番号を見せない
   const [googleLoading, setGoogleLoading] = useState(true);
   const { t, i18n } = useTranslation();
-
-  const fetchMapData = async (address: string) => {
-    if (!address) {
-      return;
-    }
-
-    try {
-      const data = await travelMap(address);
-      setTravelTime(data);
-    } catch (error) {
-      console.error("Error fetching travel time:", error);
-    }
-  };
 
   const [selectedImageIndex, setSelectedImageIndex] = useState<number>(0);
 
@@ -72,6 +63,8 @@ function ShopInfoContent() {
   };
 
   const fetchShop = async () => {
+    setLoading(true);
+    setShopInfo(undefined);
     try {
       const res = await Shop();
       if (res.success && res.data.length > 0) {
@@ -82,6 +75,12 @@ function ShopInfoContent() {
         if (selectedShop) {
           setShopInfo(selectedShop);
           setSelectedImageIndex(0); // 初期化
+          setNextShopId(null);
+          setNextShops(
+            res.data.filter(
+              (shop) => !shop.is_cafe && shop.id !== selectedShop.id
+            )
+          );
         }
       }
     } catch (error) {
@@ -103,13 +102,18 @@ function ShopInfoContent() {
       setGoogleLoading(true);
       setGooglePlace(null);
       setTravelTime(null);
+      setTravelLoading(true);
       const place = shopInfo.google_place_id
         ? await fetchGooglePlace(shopInfo.id, i18n.language)
         : null;
       if (!active) return;
       setGooglePlace(place);
       setGoogleLoading(false);
-      fetchMapData(place?.address ?? shopInfo.address);
+
+      const time = await travelMap(place?.address ?? shopInfo.address);
+      if (!active) return;
+      setTravelTime(time);
+      setTravelLoading(false);
     };
     loadDetails();
 
@@ -141,8 +145,21 @@ function ShopInfoContent() {
     ? googlePlace.phone_number ?? "-"
     : shopInfo?.phone_number;
 
+  // 読み込み中や、存在しない店を開いたときは、空の項目を並べない
+  if (!shopInfo) {
+    return (
+      <div className="bg-beige min-h-(--app-height)">
+        <Header getBackButton={true} />
+        <p className="py-8 text-center text-black/60">
+          {t(loading ? "loading" : "shopNotFound")}
+        </p>
+        <Navbar />
+      </div>
+    );
+  }
+
   return (
-    <div className="bg-beige min-h-dvh pb-[calc(env(safe-area-inset-bottom)+56px)]">
+    <div className="bg-beige min-h-(--app-height) pb-[calc(var(--app-safe-bottom)+56px)]">
       <Header
         getGenreTab={false}
         getLanguage={false}
@@ -187,13 +204,13 @@ function ShopInfoContent() {
               </svg>
             </div>
           )}
-          <div className="relative max-w-[90vw] max-h-[90vh]">
+          <div className="relative max-w-[90%] max-h-[calc(var(--app-height)*0.9)]">
             <Image
               src={shopInfo.image_urls[selectedImageIndex]}
               width={250}
               height={250}
               alt={shopInfo.name}
-              className="max-w-full max-h-[90vh] object-contain"
+              className="max-w-full max-h-[calc(var(--app-height)*0.9)] object-contain"
             />
             <button
               onClick={closeModal}
@@ -246,7 +263,11 @@ function ShopInfoContent() {
           )}
         </div>
       </div>
-      <Omiyage />
+      <Omiyage
+        shops={nextShops}
+        selectedShopId={nextShopId}
+        onSelect={setNextShopId}
+      />
       {/* 上の写真が Google のものでも、お土産の写真はイメージなので断りを入れる */}
       {!showSamplePhotos && !googleLoading && <PhotoNote />}
       <div className="flex flex-col justify-center my-2 mx-3">
@@ -257,19 +278,21 @@ function ShopInfoContent() {
             </div>
           </div>
           <div className="grid grid-cols-[4fr_6fr] gap-x-3 text-black px-4 pb-3">
-            <p className="font-bold h4">explanation</p>
+            <p className="font-bold h4">{t("description")}</p>
             <p className="p min-w-0 break-words">{translatedShopInfo?.description}</p>
           </div>
 
           <div className="bg-black h-[0.3px] mx-2"></div>
 
           <div className="grid grid-cols-[4fr_6fr] gap-x-3 text-black px-4 pt-3 pb-3">
-            <p className="font-bold h4">From Nagoya Station</p>
+            <p className="font-bold h4">{t("fromStation")}</p>
             <div className="p">
-              {travelTime && (
-                <>
-                  <p>Walking: {travelTime.walk.time} minutes</p>
-                </>
+              {travelTime ? (
+                <p>
+                  {t("walkingMinutes", { minutes: travelTime.walk.time })}
+                </p>
+              ) : (
+                <p>{travelLoading ? "…" : "-"}</p>
               )}
             </div>
           </div>
@@ -277,7 +300,7 @@ function ShopInfoContent() {
           <div className="bg-black h-[0.3px] mx-2"></div>
 
           <div className="grid grid-cols-[4fr_6fr] gap-x-3 text-black px-4 pt-3 pb-3">
-            <p className="font-bold h4">Address</p>
+            <p className="font-bold h4">{t("address")}</p>
             <p className="p min-w-0 break-words">
               {googleLoading ? "…" : address}
             </p>
@@ -286,7 +309,7 @@ function ShopInfoContent() {
           <div className=" bg-black h-[0.3px] mx-2"></div>
 
           <div className="grid grid-cols-[4fr_6fr] gap-x-3 text-black px-4 pt-3 pb-3">
-            <p className="font-bold h4">Business hours</p>
+            <p className="font-bold h4">{t("businessHours")}</p>
             <div className="p min-w-0 break-words">
               {googleLoading ? (
                 "…"
@@ -310,14 +333,14 @@ function ShopInfoContent() {
           <div className="bg-black h-[0.3px] mx-2"></div>
 
           <div className="grid grid-cols-[4fr_6fr] gap-x-3 text-black px-4 pt-3 pb-3">
-            <p className="font-bold h4">budget</p>
+            <p className="font-bold h4">{t("budget")}</p>
             <p className="p min-w-0 break-words">{`¥${shopInfo?.min_budget}~`}</p>
           </div>
 
           <div className="bg-black h-[0.3px] mx-2"></div>
 
           <div className="grid grid-cols-[4fr_6fr] gap-x-3 text-black px-4 pt-3 pb-2">
-            <p className="font-bold h4">Tell</p>
+            <p className="font-bold h4">{t("phone")}</p>
             <p className="p min-w-0 break-words">
               {googleLoading ? "…" : phoneNumber}
             </p>
@@ -328,7 +351,7 @@ function ShopInfoContent() {
               <div className="bg-black h-[0.3px] mx-2"></div>
 
               <div className="grid grid-cols-[4fr_6fr] gap-x-3 text-black px-4 pt-3 pb-3">
-                <p className="font-bold h4">Rating</p>
+                <p className="font-bold h4">{t("rating")}</p>
                 <p className="p min-w-0 break-words">
                   ★ {googlePlace.rating} ({googlePlace.rating_count})
                 </p>
@@ -337,7 +360,10 @@ function ShopInfoContent() {
           )}
         </div>
       </div>
-      <Go />
+      <Go
+        shop={shopInfo}
+        nextShop={nextShops.find((shop) => shop.id === nextShopId)}
+      />
       <Navbar />
     </div>
   );

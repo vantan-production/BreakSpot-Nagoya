@@ -4,13 +4,14 @@ import React, { useState } from "react";
 import SignupButton from "./signup-button";
 import LoginSwitch from "./login-switchbutton";
 import { register } from "../../api/auth/register";
+import { useTranslation } from "react-i18next";
 import { useRouter } from "next/navigation";
 import Cookies from "js-cookie";
 
 type Props = {
   onClose: () => void;
   onSwitchLogin: () => void;
-  onSubmit: () => void;
+  onSubmit?: () => void;
 };
 
 export default function SignupModal({
@@ -19,6 +20,7 @@ export default function SignupModal({
   onSubmit,
 }: Props) {
   const router = useRouter();
+  const { t } = useTranslation();
   const [name, setName] = useState("");
   const [email, setEmail] = useState("");
   const [password, setPassword] = useState("");
@@ -27,6 +29,10 @@ export default function SignupModal({
   const [isLoading, setIsLoading] = useState(false);
 
   const handleRegister = async () => {
+    if (password !== confirmPassword) {
+      setErrorMessage(t("passwordMismatch"));
+      return;
+    }
     setIsLoading(true);
     setErrorMessage("");
     try {
@@ -43,20 +49,19 @@ export default function SignupModal({
         }
         if (response.data.token) {
           Cookies.set("token", response.data.token, { path: "/" });
-          router.push(`/top?token=${encodeURIComponent(response.data.token)}`);
-        } else {
-          router.push("/top");
         }
+        onSubmit?.();
+        router.push("/top");
       } else {
         if (response.errors) {
           const errorMessages = Object.values(response.errors).flat();
           setErrorMessage(errorMessages.join(", "));
         } else {
-          setErrorMessage(response.message || "ユーザー登録に失敗しました");
+          setErrorMessage(response.message || t("registerFailed"));
         }
       }
     } catch (error) {
-      setErrorMessage("登録に失敗しました");
+      setErrorMessage(t("registerFailed"));
     } finally {
       setIsLoading(false);
     }
@@ -99,7 +104,7 @@ export default function SignupModal({
           <div className="flex border-2 border-green w-60 h-10 mt-4 mx-auto rounded-md">
             <img
               className="w-6 h-6 my-auto mx-2"
-              src="images/mail.png"
+              src="/images/mail.png"
               alt="email"
             />
             <input
@@ -113,7 +118,7 @@ export default function SignupModal({
           <div className="flex border-2 border-green w-60 h-10 mt-4 mx-auto rounded-md">
             <img
               className="w-6 h-6 my-auto mx-2"
-              src="images/lock.png"
+              src="/images/lock.png"
               alt="lock"
             />
             <input
@@ -127,7 +132,7 @@ export default function SignupModal({
           <div className="flex border-2 border-green w-60 h-10 mt-4 mx-auto rounded-md">
             <img
               className="w-6 h-6 my-auto mx-2"
-              src="images/lock.png"
+              src="/images/lock.png"
               alt="lock"
             />
             <input

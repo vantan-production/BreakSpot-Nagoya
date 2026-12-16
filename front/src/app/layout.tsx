@@ -2,6 +2,7 @@ import type { Metadata, Viewport } from "next";
 import { Geist, Geist_Mono, Huninn } from "next/font/google";
 import "./globals.css";
 import "../providers/i18n";
+import { LanguageMemory } from "../../components/ui/language-memory";
 import { Toaster } from "../../components/ui/toast";
 
 const geistSans = Geist({
@@ -42,9 +43,14 @@ export default function RootLayout({
       <body
         className={`${geistSans.variable} ${geistMono.variable} ${huninn.variable} antialiased`}
       >
-        {/* スマホ向けの画面なので、PC でもスマホ幅で中央に表示する */}
-        <div className="app-frame">{children}</div>
-        <Toaster />
+        {/* スマホ向けの画面なので、PC ではスマホの枠の中に表示する（globals.css） */}
+        <div className="phone">
+          <div className="app-frame">{children}</div>
+          <LanguageMemory />
+          <Toaster />
+          {/* 確認の小窓などを、枠の中に重ねて出すための場所 */}
+          <div id="app-overlay" />
+        </div>
       </body>
     </html>
   );

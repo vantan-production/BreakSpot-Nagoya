@@ -2,6 +2,7 @@
 
 import Filter from "./filter";
 import { useState } from "react";
+import { useTranslation } from "react-i18next";
 
 import { type ApplyFilter, type FilterForm } from "./filter";
 
@@ -16,6 +17,7 @@ function GenreTab({
   onGenreChange,
   onFilterApply,
 }: GenreTabProps) {
+  const { t } = useTranslation();
   const [selectedIndex, setSelectedIndex] = useState<number | null>(null);
   const [modaleOpen, setModaleOpen] = useState(false);
   // 開き直したときに、前回選んだ条件を表示する
@@ -33,12 +35,10 @@ function GenreTab({
   const handleModaleOpen = () => {
     setModaleOpen(true);
     onFilterOpen?.(true);
-    onFilterOpen?.(true);
   };
 
   const handleModaleClose = () => {
     setModaleOpen(false);
-    onFilterOpen?.(false);
     onFilterOpen?.(false);
   };
 
@@ -52,7 +52,7 @@ function GenreTab({
 
   const genre = genreList.map((item, index) => (
     <div
-      className="w-fit px-3 h-11 radius-1 box-shadow flex items-center justify-center flex-shrink-0 cursor-pointer transition-colors"
+      className="p w-fit px-3 h-11 radius-1 box-shadow flex items-center justify-center flex-shrink-0 cursor-pointer transition-colors"
       style={{
         backgroundColor: selectedIndex === index ? "#050505" : "#ffffff",
         color: selectedIndex === index ? "#ffffff" : "#050505",
@@ -60,7 +60,7 @@ function GenreTab({
       key={index}
       onClick={() => handleGenreClick(index)}
     >
-      {item}
+      {t(`genres.${item}`)}
     </div>
   ));
 
@@ -69,7 +69,7 @@ function GenreTab({
       <div className="w-full h-13 bg-beige radius-2 box-shadow flex items-center gap-2 px-2.5 left-1">
         <button
           onClick={handleModaleOpen}
-          aria-label="絞り込み"
+          aria-label={t("filter")}
           className="flex h-11 w-9 shrink-0 items-center justify-center"
         >
           <svg

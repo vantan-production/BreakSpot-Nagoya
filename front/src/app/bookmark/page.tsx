@@ -6,8 +6,10 @@ import TabBar from "../../../components/layout/navbar";
 import { useBookmarks } from "../../../components/ui/use-bookmarks";
 import { Shop, type shopRequest } from "../../../api/shop";
 import { useState, useEffect } from "react";
+import { useTranslation } from "react-i18next";
 
 export default function Bookmark() {
+  const { t } = useTranslation();
   const bookmarks = useBookmarks();
   const [shops, setShops] = useState<shopRequest[]>([]);
   const [status, setStatus] = useState<"loading" | "ready" | "error">(
@@ -29,12 +31,10 @@ export default function Bookmark() {
     .map((id) => shops.find((shop) => shop.id === id))
     .filter((shop): shop is shopRequest => shop !== undefined);
 
-  let message = "ブックマークした店舗はありません。";
-  if (status === "loading") message = "読み込み中…";
-  if (status === "error") message = "店舗を読み込めませんでした。";
+  const message = t(status === "ready" ? "noBookmarks" : status);
 
   return (
-    <div className="bg-beige min-h-dvh pb-[calc(env(safe-area-inset-bottom)+72px)]">
+    <div className="bg-beige min-h-(--app-height) pb-[calc(var(--app-safe-bottom)+72px)]">
       <Header
         getGenreTab={false}
         getLanguage={false}

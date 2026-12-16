@@ -5,13 +5,14 @@ import LoginButton from "./login-button";
 import SignupSwitch from "./signup-switchbutton";
 import { login } from "../../api/auth/login";
 import { useState } from "react";
+import { useTranslation } from "react-i18next";
 import { useRouter } from "next/navigation";
 import Cookies from "js-cookie";
 
 type Props = {
   onClose: () => void;
   onSwitchSignup: () => void;
-  onSubmit: () => void;
+  onSubmit?: () => void;
 };
 
 export default function LoginModal({
@@ -22,8 +23,11 @@ export default function LoginModal({
   const router = useRouter();
   const [email, setEmail] = useState("");
   const [password, setPassword] = useState("");
+  const [hasError, setHasError] = useState(false);
+  const { t } = useTranslation();
 
   const handleLogin = async () => {
+    setHasError(false);
     const response = await login({
       email,
       password,
@@ -37,9 +41,10 @@ export default function LoginModal({
       if (response.data.user_name) {
         Cookies.set("user_name", response.data.user_name, { path: "/" });
       }
+      onSubmit?.();
       router.push("/top");
     } else {
-      console.error(response.message || "ログインに失敗しました");
+      setHasError(true);
     }
   };
   return (
@@ -53,11 +58,12 @@ export default function LoginModal({
           <div className="flex border-2 border-green w-60 h-10 mt-4 mx-auto rounded-md">
             <img
               className="w-6 h-6 my-auto mx-2"
-              src="images/mail.png"
+              src="/images/mail.png"
               alt="email"
             />
             <input
-              type="text"
+              type="email"
+              autoComplete="email"
               placeholder="Email"
               className="p w-full text-green"
               onChange={(e) => setEmail(e.target.value)}
@@ -66,17 +72,23 @@ export default function LoginModal({
           <div className="flex border-2 border-green w-60 h-10 mt-4 mx-auto rounded-md">
             <img
               className="w-6 h-6 my-auto mx-2"
-              src="images/lock.png"
+              src="/images/lock.png"
               alt="lock"
             />
             <input
-              type="text"
+              type="password"
+              autoComplete="current-password"
               placeholder="Password"
               className="p w-full text-green"
               onChange={(e) => setPassword(e.target.value)}
             />
           </div>
         </div>
+        {hasError && (
+          <p role="alert" className="text-center text-sm text-red-500">
+            {t("loginFailed")}
+          </p>
+        )}
         <div className="flex flex-col gap-y-1 mt-4">
           <LoginButton onClick={handleLogin}></LoginButton>
           <SignupSwitch onClick={() => onSwitchSignup()}></SignupSwitch>

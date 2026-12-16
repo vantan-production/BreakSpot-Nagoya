@@ -9,7 +9,7 @@ export default function Map() {
   const [isMapIntercepted, setIsMapIntercepted] = useState(false);
 
   return (
-    <div className="bg-beige w-full h-dvh flex flex-col pb-[calc(env(safe-area-inset-bottom)+56px)]">
+    <div className="bg-beige w-full h-(--app-height) flex flex-col pb-[calc(var(--app-safe-bottom)+56px)]">
       <Header
         getGenreTab={false}
         getLanguage={true}

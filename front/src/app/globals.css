@@ -7,6 +7,10 @@
   --font-size-p: 16px;
   --font-size-small: 12px;
   --app-width: 430px;
+  /* アプリの画面の高さと、端末の上下の余白。PC ではスマホの枠に合わせて変える */
+  --app-height: 100dvh;
+  --app-safe-top: env(safe-area-inset-top);
+  --app-safe-bottom: env(safe-area-inset-bottom);
 }
 
 @theme inline {
@@ -45,7 +49,7 @@ body {
 .app-frame {
   width: 100%;
   max-width: var(--app-width);
-  min-height: 100dvh;
+  min-height: var(--app-height);
   margin: 0 auto;
   background: var(--color-beige);
 }
@@ -59,7 +63,65 @@ body {
   width: 100%;
   max-width: var(--app-width);
   margin: 0 auto;
-  padding-bottom: env(safe-area-inset-bottom);
+  padding-bottom: var(--app-safe-bottom);
+}
+
+/* PC で開いたときは、スマホの枠の中に表示する（横向きのスマホやタブレットは対象外） */
+@media (min-width: 768px) and (pointer: fine) {
+  :root {
+    --phone-bezel: 12px;
+    --app-height: calc(min(844px, 100dvh - 48px) - var(--phone-bezel) * 2);
+    --app-safe-top: 40px;
+    --app-safe-bottom: 20px;
+  }
+  body {
+    display: grid;
+    min-height: 100dvh;
+    place-items: center;
+  }
+  .phone {
+    position: relative;
+    box-sizing: content-box;
+    width: 390px;
+    height: var(--app-height);
+    overflow: hidden;
+    border: var(--phone-bezel) solid #17171a;
+    border-radius: 56px;
+    background: var(--color-beige);
+    box-shadow:
+      0 0 0 2px #3b3b40,
+      0 24px 60px rgb(0 0 0 / 0.28);
+    /* position: fixed の部品（メニューや通知）を、ブラウザではなく枠に固定する */
+    transform: translateZ(0);
+  }
+  .phone > .app-frame {
+    height: 100%;
+    overflow-y: auto;
+    overscroll-behavior: contain;
+    scrollbar-width: none;
+  }
+  /* 上のカメラ部分と、下のホームバー */
+  .phone::before,
+  .phone::after {
+    content: "";
+    position: absolute;
+    left: 50%;
+    z-index: 200;
+    border-radius: 999px;
+    background: #17171a;
+    transform: translateX(-50%);
+    pointer-events: none;
+  }
+  .phone::before {
+    top: 10px;
+    width: 104px;
+    height: 26px;
+  }
+  .phone::after {
+    bottom: 7px;
+    width: 128px;
+    height: 5px;
+  }
 }
 
 .no-scrollbar {
@@ -175,7 +237,7 @@ body {
 .app-toast {
   position: fixed;
   right: 0;
-  bottom: calc(env(safe-area-inset-bottom) + 56px + 12px);
+  bottom: calc(var(--app-safe-bottom) + 56px + 12px);
   left: 0;
   z-index: 60;
   display: flex;

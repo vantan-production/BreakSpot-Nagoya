@@ -3,7 +3,6 @@ import React, { useState, useEffect } from "react";
 import {
   GoogleMap,
   Marker,
-  LoadScript,
   useJsApiLoader,
 } from "@react-google-maps/api";
 import { Shop, type shopRequest } from "../../api/shop";
@@ -270,7 +269,7 @@ export default function GoogleMapComponent({
   const router = useRouter();
 
   const { isLoaded } = useJsApiLoader({
-    googleMapsApiKey: process.env.NEXT_PUBLIC_API_KEY,
+    googleMapsApiKey: process.env.NEXT_PUBLIC_API_KEY ?? "",
   });
   useEffect(() => {
     const fetchShops = async () => {
@@ -287,40 +286,40 @@ export default function GoogleMapComponent({
     fetchShops();
   }, []);
 
+  if (!isLoaded) return null;
+
   return (
-    <LoadScript googleMapsApiKey={process.env.NEXT_PUBLIC_API_KEY || ""}>
-      <GoogleMap
-        mapContainerStyle={sizeStyele}
-        center={center}
-        zoom={13}
-        options={{
-          styles: mapStyles,
-          streetViewControl: false,
-          mapTypeControl: false,
-          fullscreenControl: false,
-          gestureHandling: "greedy",
-        }}
-      >
-        {shops.filter((shop) => matchesShop(shop, searchQuery, t)).map((shop) => (
-          <Marker
-            key={shop.id}
-            position={markerPosition(shop, shops)}
-            title={t(`shops.${shop.id}.name`, { defaultValue: shop.name })}
-            icon={{
-              path: 0,
-              fillColor: "#96514D",
-              fillOpacity: 0.8,
-              strokeColor: "#FFF7EC",
-              strokeOpacity: 0.5,
-              strokeWeight: 3,
-              scale: 10,
-            }}
-            onClick={() => {
-              router.push(`/shop-info?id=${shop.id}`);
-            }}
-          />
-        ))}
-      </GoogleMap>
-    </LoadScript>
+    <GoogleMap
+      mapContainerStyle={sizeStyele}
+      center={center}
+      zoom={13}
+      options={{
+        styles: mapStyles,
+        streetViewControl: false,
+        mapTypeControl: false,
+        fullscreenControl: false,
+        gestureHandling: "greedy",
+      }}
+    >
+      {shops.filter((shop) => matchesShop(shop, searchQuery, t)).map((shop) => (
+        <Marker
+          key={shop.id}
+          position={markerPosition(shop, shops)}
+          title={t(`shops.${shop.id}.name`, { defaultValue: shop.name })}
+          icon={{
+            path: 0,
+            fillColor: "#96514D",
+            fillOpacity: 0.8,
+            strokeColor: "#FFF7EC",
+            strokeOpacity: 0.5,
+            strokeWeight: 3,
+            scale: 10,
+          }}
+          onClick={() => {
+            router.push(`/shop-info?id=${shop.id}`);
+          }}
+        />
+      ))}
+    </GoogleMap>
   );
 }

@@ -29,7 +29,7 @@ function Header({
 }: HeaderProps) {
   return (
     <header
-      className={`sticky top-0 z-50 w-full bg-green px-2 pb-2 rounded-b-[18px] box-shadow pt-[calc(env(safe-area-inset-top)+6px)] ${
+      className={`sticky top-0 z-50 w-full bg-green px-2 pb-2 rounded-b-[18px] box-shadow pt-[calc(var(--app-safe-top)+6px)] ${
         className ?? ""
       }`}
     >

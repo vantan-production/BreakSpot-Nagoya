@@ -22,6 +22,8 @@ export type shopRequest = {
   created_at: string,
   updated_at: string,
   image_urls: string[];
+  // 店のジャンル（retro, coffee, ramen など）。表示名は common.json の genres
+  genres: string[] | null;
 };
 export type shopResponse = {
   success: boolean;

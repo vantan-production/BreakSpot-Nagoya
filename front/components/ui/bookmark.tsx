@@ -2,6 +2,7 @@
 import { useState } from "react";
 import type { MouseEvent } from "react";
 import { createPortal } from "react-dom";
+import { useTranslation } from "react-i18next";
 import { showToast } from "./toast";
 import { addBookmark, removeBookmark, useBookmarks } from "./use-bookmarks";
 
@@ -10,6 +11,7 @@ type bookmarkProps = {
 };
 
 export function Bookmark({ shopId }: bookmarkProps) {
+  const { t } = useTranslation();
   const bookmarks = useBookmarks();
   const [modal, setModal] = useState(false);
   const isBookmarked = shopId !== undefined && bookmarks.includes(shopId);
@@ -23,7 +25,7 @@ export function Bookmark({ shopId }: bookmarkProps) {
       setModal(true);
     } else {
       addBookmark(shopId);
-      showToast("ブックマークに追加しました");
+      showToast(t("bookmarkAdded"));
     }
   };
 
@@ -33,7 +35,7 @@ export function Bookmark({ shopId }: bookmarkProps) {
         className="flex shrink-0 justify-center items-center w-11 h-11 bg-beige rounded-1 disabled:opacity-60"
         onClick={handleClick}
         disabled={shopId === undefined}
-        aria-label="ブックマーク"
+        aria-label={t("bookmark")}
         aria-pressed={isBookmarked}
       >
         {isBookmarked ? (
@@ -92,7 +94,7 @@ export function Bookmark({ shopId }: bookmarkProps) {
               }}
             >
               <h2 className="text-black text-center h4">
-                ブックマークを削除しますか？
+                {t("bookmarkRemove")}
               </h2>
               <div className="flex justify-center gap-3 items-center mx-auto mt-4">
                 <button
@@ -103,7 +105,7 @@ export function Bookmark({ shopId }: bookmarkProps) {
                   }}
                   className="bg-green text-white p-2 rounded-2 p h-10 w-[100px]"
                 >
-                  削除
+                  {t("remove")}
                 </button>
                 <button
                   onClick={(e) => {
@@ -112,12 +114,12 @@ export function Bookmark({ shopId }: bookmarkProps) {
                   }}
                   className="bg-black text-white h-10 px-3 p rounded-2"
                 >
-                  キャンセル
+                  {t("cancel")}
                 </button>
               </div>
             </div>
           </div>,
-          document.body,
+          document.getElementById("app-overlay") ?? document.body,
         )}
     </>
   );

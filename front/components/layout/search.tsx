@@ -1,12 +1,14 @@
 "use client";
 
 import { useEffect, useState, useRef } from "react";
+import { useTranslation } from "react-i18next";
 
 type SearchProps = {
   onSearch?: (query: string) => void;
 };
 
 function Search({ onSearch }: SearchProps) {
+  const { t } = useTranslation();
   const [search, setSearch] = useState(true);
   const [inputPH, setInputPH] = useState<string>("");
   const inputRef = useRef<HTMLInputElement>(null);
@@ -67,8 +69,8 @@ function Search({ onSearch }: SearchProps) {
         <div className="w-full h-full flex">
           <input
             type="text"
-            placeholder=" search coffee shop..."
-            onClick={() => setSearch(false)}
+            placeholder={t("searchPlaceholder")}
+            onFocus={() => setSearch(false)}
             ref={inputRef}
             className="w-full min-w-0 flex-1 h-full bg-white radius-1 text-base text-black/60 pl-2 text-start outline-none !important auto-line: none !important drop-shadow-1"
           />
@@ -104,7 +106,7 @@ function Search({ onSearch }: SearchProps) {
           <div className="relative min-w-0 flex-1 h-full">
             <input
               type="text"
-              placeholder=" search coffee shop..."
+              placeholder={t("searchPlaceholder")}
               value={inputPH}
               onChange={(e) => handleChange(e.target.value)}
               onKeyPress={handleKeyPress}
@@ -115,7 +117,7 @@ function Search({ onSearch }: SearchProps) {
               <button
                 onClick={handleClear}
                 type="button"
-                aria-label="検索を消す"
+                aria-label={t("clearSearch")}
                 className="absolute right-2 top-1/2 -translate-y-1/2"
               >
                 {closePH}

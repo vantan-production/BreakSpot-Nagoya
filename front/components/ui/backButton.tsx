@@ -1,16 +1,22 @@
 "use client";
 
 import { useRouter } from "next/navigation";
+import { useTranslation } from "react-i18next";
 
 export function BackButton() {
   const router = useRouter();
+  const { t } = useTranslation();
   return (
     <div className="flex">
       <div
         className="w-12 h-11 flex items-center justify-center cursor-pointer rounded-2 bg-green border-2 border-white"
         role="button"
-        aria-label="戻る"
-        onClick={() => router.back()}
+        aria-label={t("back")}
+        onClick={() => {
+          // 共有されたリンクから直接開いたときは戻る先がないので、一覧へ移る
+          if (window.history.length > 1) router.back();
+          else router.push("/top");
+        }}
       >
         <svg
           xmlns="http://www.w3.org/2000/svg"
